@@ -1,45 +1,202 @@
-import { BrowserRouter, Routes, Route } from 'react-router-dom';
+import { lazy, Suspense } from 'react';
+import { BrowserRouter, Route, Routes } from 'react-router-dom';
 import Layout from './components/Layout/Layout';
-import Home from './pages/Home';
-import Missions from './pages/Missions';
-import MissionDetail from './pages/MissionDetail';
-import Astronauts from './pages/Astronauts';
-import AstronautDetail from './pages/AstronautDetail';
-import CelestialBodies from './pages/CelestialBodies';
-import CelestialBodyDetail from './pages/CelestialBodyDetail';
-import TimelinePage from './pages/TimelinePage';
-import SolarSystemPage from './pages/SolarSystemPage';
-import Search from './pages/Search';
-import MarsRover from './pages/MarsRover';
-import Asteroids from './pages/Asteroids';
-import APODGallery from './pages/APODGallery';
-import ISSTracker from './pages/ISSTracker';
-import SpaceWeather from './pages/SpaceWeather';
-import Exoplanets from './pages/Exoplanets';
-import InSight from './pages/InSight';
+import LoadingSpinner from './components/LoadingSpinner/LoadingSpinner';
+
+const Home = lazy(() => import('./pages/Home'));
+const Missions = lazy(() => import('./pages/Missions'));
+const MissionDetail = lazy(() => import('./pages/MissionDetail'));
+const Astronauts = lazy(() => import('./pages/Astronauts'));
+const AstronautDetail = lazy(() => import('./pages/AstronautDetail'));
+const CelestialBodies = lazy(() => import('./pages/CelestialBodies'));
+const CelestialBodyDetail = lazy(() => import('./pages/CelestialBodyDetail'));
+const TimelinePage = lazy(() => import('./pages/TimelinePage'));
+const SolarSystemPage = lazy(() => import('./pages/SolarSystemPage'));
+const Launches = lazy(() => import('./pages/Launches'));
+const EarthLive = lazy(() => import('./pages/EarthLive'));
+const Search = lazy(() => import('./pages/Search'));
+const MarsRover = lazy(() => import('./pages/MarsRover'));
+const Asteroids = lazy(() => import('./pages/Asteroids'));
+const APODGallery = lazy(() => import('./pages/APODGallery'));
+const ISSTracker = lazy(() => import('./pages/ISSTracker'));
+const SpaceWeather = lazy(() => import('./pages/SpaceWeather'));
+const Exoplanets = lazy(() => import('./pages/Exoplanets'));
+const Credits = lazy(() => import('./pages/Credits'));
+const NotFound = lazy(() => import('./pages/NotFound'));
+
+function RouteFallback() {
+  return (
+    <div className="route-loading">
+      <LoadingSpinner message="Initializing module..." />
+    </div>
+  );
+}
 
 function App() {
   return (
     <BrowserRouter>
       <Routes>
         <Route path="/" element={<Layout />}>
-          <Route index element={<Home />} />
-          <Route path="missions" element={<Missions />} />
-          <Route path="missions/:id" element={<MissionDetail />} />
-          <Route path="astronauts" element={<Astronauts />} />
-          <Route path="astronauts/:id" element={<AstronautDetail />} />
-          <Route path="celestial-bodies" element={<CelestialBodies />} />
-          <Route path="celestial-bodies/:id" element={<CelestialBodyDetail />} />
-          <Route path="timeline" element={<TimelinePage />} />
-          <Route path="solar-system" element={<SolarSystemPage />} />
-          <Route path="search" element={<Search />} />
-          <Route path="mars-rover" element={<MarsRover />} />
-          <Route path="asteroids" element={<Asteroids />} />
-          <Route path="apod-gallery" element={<APODGallery />} />
-          <Route path="iss-tracker" element={<ISSTracker />} />
-          <Route path="space-weather" element={<SpaceWeather />} />
-          <Route path="exoplanets" element={<Exoplanets />} />
-          <Route path="insight" element={<InSight />} />
+          <Route
+            index
+            element={
+              <Suspense fallback={<RouteFallback />}>
+                <Home />
+              </Suspense>
+            }
+          />
+          <Route
+            path="missions"
+            element={
+              <Suspense fallback={<RouteFallback />}>
+                <Missions />
+              </Suspense>
+            }
+          />
+          <Route
+            path="missions/:id"
+            element={
+              <Suspense fallback={<RouteFallback />}>
+                <MissionDetail />
+              </Suspense>
+            }
+          />
+          <Route
+            path="astronauts"
+            element={
+              <Suspense fallback={<RouteFallback />}>
+                <Astronauts />
+              </Suspense>
+            }
+          />
+          <Route
+            path="astronauts/:id"
+            element={
+              <Suspense fallback={<RouteFallback />}>
+                <AstronautDetail />
+              </Suspense>
+            }
+          />
+          <Route
+            path="celestial-bodies"
+            element={
+              <Suspense fallback={<RouteFallback />}>
+                <CelestialBodies />
+              </Suspense>
+            }
+          />
+          <Route
+            path="celestial-bodies/:id"
+            element={
+              <Suspense fallback={<RouteFallback />}>
+                <CelestialBodyDetail />
+              </Suspense>
+            }
+          />
+          <Route
+            path="timeline"
+            element={
+              <Suspense fallback={<RouteFallback />}>
+                <TimelinePage />
+              </Suspense>
+            }
+          />
+          <Route
+            path="solar-system"
+            element={
+              <Suspense fallback={<RouteFallback />}>
+                <SolarSystemPage />
+              </Suspense>
+            }
+          />
+          <Route
+            path="launches"
+            element={
+              <Suspense fallback={<RouteFallback />}>
+                <Launches />
+              </Suspense>
+            }
+          />
+          <Route
+            path="earth"
+            element={
+              <Suspense fallback={<RouteFallback />}>
+                <EarthLive />
+              </Suspense>
+            }
+          />
+          <Route
+            path="search"
+            element={
+              <Suspense fallback={<RouteFallback />}>
+                <Search />
+              </Suspense>
+            }
+          />
+          <Route
+            path="mars-rover"
+            element={
+              <Suspense fallback={<RouteFallback />}>
+                <MarsRover />
+              </Suspense>
+            }
+          />
+          <Route
+            path="asteroids"
+            element={
+              <Suspense fallback={<RouteFallback />}>
+                <Asteroids />
+              </Suspense>
+            }
+          />
+          <Route
+            path="apod-gallery"
+            element={
+              <Suspense fallback={<RouteFallback />}>
+                <APODGallery />
+              </Suspense>
+            }
+          />
+          <Route
+            path="iss-tracker"
+            element={
+              <Suspense fallback={<RouteFallback />}>
+                <ISSTracker />
+              </Suspense>
+            }
+          />
+          <Route
+            path="space-weather"
+            element={
+              <Suspense fallback={<RouteFallback />}>
+                <SpaceWeather />
+              </Suspense>
+            }
+          />
+          <Route
+            path="exoplanets"
+            element={
+              <Suspense fallback={<RouteFallback />}>
+                <Exoplanets />
+              </Suspense>
+            }
+          />
+          <Route
+            path="credits"
+            element={
+              <Suspense fallback={<RouteFallback />}>
+                <Credits />
+              </Suspense>
+            }
+          />
+          <Route
+            path="*"
+            element={
+              <Suspense fallback={<RouteFallback />}>
+                <NotFound />
+              </Suspense>
+            }
+          />
         </Route>
       </Routes>
     </BrowserRouter>

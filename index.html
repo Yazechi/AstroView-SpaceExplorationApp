@@ -3,74 +3,78 @@
   <head>
     <meta charset="UTF-8" />
     <link rel="icon" type="image/png" href="/planet-icon.png" />
+    <link rel="apple-touch-icon" href="/planet-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#03050a" />
+
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
-    <meta name="theme-color" content="#0b3d91" />
-    
-    <!-- Leaflet CSS & JS for ISS Tracker -->
-    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
-    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap"
+      rel="stylesheet"
+    />
 
     <meta
       name="google-site-verification"
       content="XArA9Pqt0J9D5volZB6fndBJcHP4A3AgrGK7XIvx3x4"
     />
 
-    <title>SpaceView - Explore NASA Data, ISS Tracker & The Cosmos</title>
+    <title>SpaceView - Interactive Orbital Observatory &amp; NASA Data</title>
     <meta
       name="description"
-      content="SpaceView is an interactive space exploration platform. Explore live NASA mission data, track the ISS in real time, view stunning Mars Rover galleries, and discover the secrets of our solar system."
+      content="SpaceView is an independent interactive space observatory created by Kevin Kristian Pakpahan (Yazechi). Track the ISS live, monitor upcoming rocket launches, view Earth from space, explore the 3D solar system, and browse NASA open data."
     />
     <meta
       name="keywords"
-      content="SpaceView, NASA API, space exploration, ISS tracker, Mars rover photos, astronomy picture of the day, APOD, solar system 3D, space weather, exoplanets"
+      content="SpaceView, orbital observatory, NASA API, ISS live tracker, rocket launches, Earth from space, DSCOVR EPIC, solar system 3D, space weather, near-earth asteroids, exoplanets, APOD, Mars rover, Kevin Kristian Pakpahan, Yazechi"
     />
     <link rel="canonical" href="https://space-view-rho.vercel.app/" />
 
-    <!-- Site Identification & Search Engine Branding -->
+    <!-- Site Identification & Attribution -->
     <meta name="application-name" content="SpaceView" />
     <meta name="apple-mobile-web-app-title" content="SpaceView" />
-    <meta name="author" content="SpaceView" />
-    <meta name="publisher" content="SpaceView" />
-    <meta name="copyright" content="SpaceView" />
+    <meta name="author" content="Kevin Kristian Pakpahan (Yazechi)" />
+    <meta name="creator" content="Kevin Kristian Pakpahan (Yazechi)" />
+    <meta name="publisher" content="Kevin Kristian Pakpahan (Yazechi)" />
+    <meta name="copyright" content="Kevin Kristian Pakpahan (Yazechi)" />
 
-    <!-- Open Graph / Facebook -->
+    <!-- Open Graph -->
     <meta property="og:type" content="website" />
+    <meta property="og:locale" content="en_US" />
     <meta property="og:url" content="https://space-view-rho.vercel.app/" />
     <meta property="og:site_name" content="SpaceView" />
     <meta
       property="og:title"
-      content="SpaceView - Explore NASA Data, ISS Tracker & The Cosmos"
+      content="SpaceView - Interactive Orbital Observatory &amp; NASA Data"
     />
     <meta
       property="og:description"
-      content="Embark on a cosmic journey with SpaceView. Explore live NASA mission data, track the ISS in real time, view stunning Mars Rover galleries, and discover the cosmos."
+      content="Track the ISS in real time, monitor upcoming rocket launches, explore Earth from space, inspect asteroids and space weather, and tour our 3D solar system."
     />
     <meta
       property="og:image"
       content="https://space-view-rho.vercel.app/og-image.jpg"
     />
-    <meta property="og:image:alt" content="SpaceView - Explore The Cosmos" />
+    <meta property="og:image:alt" content="SpaceView - Interactive Orbital Observatory" />
 
     <!-- Twitter -->
     <meta name="twitter:card" content="summary_large_image" />
     <meta
       name="twitter:title"
-      content="SpaceView - Explore NASA Data, ISS Tracker & The Cosmos"
+      content="SpaceView - Interactive Orbital Observatory &amp; NASA Data"
     />
     <meta
       name="twitter:description"
-      content="Explore live NASA data, track the ISS in real time, view Mars Rover galleries, and discover the cosmos with SpaceView."
+      content="Track the ISS in real time, monitor upcoming rocket launches, explore Earth from space, and tour our 3D solar system on SpaceView."
     />
     <meta
       name="twitter:image"
       content="https://space-view-rho.vercel.app/og-image.jpg"
     />
-    <meta name="twitter:image:alt" content="SpaceView - Explore The Cosmos" />
+    <meta name="twitter:image:alt" content="SpaceView - Interactive Orbital Observatory" />
 
-    <!-- Schema.org WebSite & Organization structured data for Google Site Names -->
+    <!-- Schema.org Structured Data -->
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
@@ -78,12 +82,16 @@
         "name": "SpaceView",
         "alternateName": [
           "Space View",
-          "SpaceView App",
-          "Space Exploration View",
-          "space-view-rho.vercel.app"
+          "SpaceView Observatory"
         ],
         "url": "https://space-view-rho.vercel.app/",
-        "description": "Interactive space exploration platform featuring live NASA data, ISS orbit tracking, Mars rover imagery, and 3D solar system visualization.",
+        "description": "Independent interactive space observatory featuring live ISS orbit tracking, upcoming launches, Earth from space imagery, space weather telemetry, near-Earth asteroids, exoplanets, and a 3D solar system.",
+        "author": {
+          "@type": "Person",
+          "name": "Kevin Kristian Pakpahan",
+          "alternateName": "Yazechi",
+          "url": "https://github.com/Yazechi"
+        },
         "publisher": {
           "@type": "Organization",
           "name": "SpaceView",
@@ -92,6 +100,11 @@
             "@type": "ImageObject",
             "url": "https://space-view-rho.vercel.app/planet-icon.png"
           }
+        },
+        "potentialAction": {
+          "@type": "SearchAction",
+          "target": "https://space-view-rho.vercel.app/search?q={search_term_string}",
+          "query-input": "required name=search_term_string"
         }
       }
     </script>
@@ -102,9 +115,39 @@
         "name": "SpaceView",
         "url": "https://space-view-rho.vercel.app/",
         "logo": "https://space-view-rho.vercel.app/planet-icon.png",
+        "founder": {
+          "@type": "Person",
+          "name": "Kevin Kristian Pakpahan",
+          "alternateName": "Yazechi",
+          "url": "https://github.com/Yazechi"
+        },
         "sameAs": [
+          "https://github.com/Yazechi",
           "https://github.com/Yazechi/SpaceView-SpaceExplorationApp"
         ]
+      }
+    </script>
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "WebApplication",
+        "name": "SpaceView",
+        "url": "https://space-view-rho.vercel.app/",
+        "applicationCategory": "EducationalApplication",
+        "operatingSystem": "Web Browser",
+        "description": "Free, open-source interactive orbital observatory powered by NASA Open APIs, NOAA SWPC, The Space Devs Launch Library 2, and WhereTheISS.at.",
+        "isAccessibleForFree": true,
+        "author": {
+          "@type": "Person",
+          "name": "Kevin Kristian Pakpahan",
+          "alternateName": "Yazechi",
+          "url": "https://github.com/Yazechi"
+        },
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "USD"
+        }
       }
     </script>
   </head>
