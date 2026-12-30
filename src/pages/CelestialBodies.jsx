@@ -11,13 +11,13 @@ function CelestialBodies() {
     title: 'Celestial Bodies — Planets, Dwarf Planets & Moons',
     description:
       'Explore all 8 planets, 5 recognized dwarf planets (Ceres, Pluto, Haumea, Makemake, Eris), and Earth’s Moon with physical data, key facts, and NASA imagery.',
-    canonicalUrl: 'https://space-view-rho.vercel.app/celestial-bodies',
+    canonicalUrl: 'https://astroview-space.vercel.app/celestial-bodies',
     jsonLd: {
       '@context': 'https://schema.org',
       '@type': 'BreadcrumbList',
       itemListElement: [
-        { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://space-view-rho.vercel.app/' },
-        { '@type': 'ListItem', position: 2, name: 'Celestial Bodies', item: 'https://space-view-rho.vercel.app/celestial-bodies' },
+        { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://astroview-space.vercel.app/' },
+        { '@type': 'ListItem', position: 2, name: 'Celestial Bodies', item: 'https://astroview-space.vercel.app/celestial-bodies' },
       ],
     },
   });

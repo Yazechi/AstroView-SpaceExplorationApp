@@ -106,12 +106,12 @@ function EarthLive() {
     title: 'Earth Live — DSCOVR EPIC Imagery & EONET Natural Events',
     description:
       'View full-disk Earth rotations from NASA DSCOVR EPIC at the Sun-Earth L1 point and explore live wildfires, severe storms, volcanoes, and ice events via NASA EONET v3.',
-    canonicalUrl: 'https://space-view-rho.vercel.app/earth',
+    canonicalUrl: 'https://astroview-space.vercel.app/earth',
   });
 
   // BreadcrumbList JSON-LD
   useEffect(() => {
-    const scriptId = 'spaceview-earth-breadcrumb-ld';
+    const scriptId = 'astroview-earth-breadcrumb-ld';
     const existing = document.getElementById(scriptId);
     if (existing) existing.remove();
 
@@ -122,8 +122,8 @@ function EarthLive() {
       '@context': 'https://schema.org',
       '@type': 'BreadcrumbList',
       itemListElement: [
-        { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://space-view-rho.vercel.app/' },
-        { '@type': 'ListItem', position: 2, name: 'Earth Live', item: 'https://space-view-rho.vercel.app/earth' },
+        { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://astroview-space.vercel.app/' },
+        { '@type': 'ListItem', position: 2, name: 'Earth Live', item: 'https://astroview-space.vercel.app/earth' },
       ],
     });
     document.head.appendChild(script);

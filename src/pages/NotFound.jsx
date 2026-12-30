@@ -6,7 +6,7 @@ import '../styles/Credits.css';
 function NotFound() {
   useSEO({
     title: '404 — Signal Lost',
-    description: 'The requested orbital coordinates could not be located on SpaceView.',
+    description: 'The requested orbital coordinates could not be located on AstroView.',
     robots: 'noindex,follow',
   });
 

@@ -1,4 +1,4 @@
-// Custom GLSL shaders for SpaceView's 3D Solar System.
+// Custom GLSL shaders for AstroView's 3D Solar System.
 // Aesthetic: Outer Space Observatory — realistic warm Sun, crisp cyan/ice atmospheric scattering,
 // deep blue-slate Milky Way band (no purple/violet).
 

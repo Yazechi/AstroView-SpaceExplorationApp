@@ -133,7 +133,7 @@ function Navbar() {
           <span className="navbar-brand-mark">
             <OrbitIcon size={22} />
           </span>
-          <span className="navbar-brand-text">SpaceView</span>
+          <span className="navbar-brand-text">AstroView</span>
         </Link>
 
         <div className={`navbar-menu ${mobileOpen ? 'open' : ''}`} id="primary-nav-menu">
@@ -198,7 +198,7 @@ function Navbar() {
             className={({ isActive }) =>
               `navbar-search-btn ${isActive ? 'active' : ''}`
             }
-            aria-label="Search SpaceView"
+            aria-label="Search AstroView"
             onClick={closeAll}
           >
             <SearchIcon size={18} />

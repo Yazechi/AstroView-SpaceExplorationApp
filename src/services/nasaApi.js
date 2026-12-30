@@ -1,4 +1,4 @@
-// SpaceView Unified Data Service Layer
+// AstroView Unified Data Service Layer
 // All NASA Open API requests route through /api/nasa (cached serverless proxy)
 // first, falling back to direct api.nasa.gov only when the proxy is unavailable
 // in local Vite dev (404 / non-JSON response). No private API keys are committed.

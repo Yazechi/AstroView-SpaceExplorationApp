@@ -1,4 +1,4 @@
-// Shared crisp monochrome SVG icon set for SpaceView Observatory UI.
+// Shared crisp monochrome SVG icon set for AstroView Observatory UI.
 // Keeps UI free of emoji icons and consistent across all pages.
 
 export function IconProps({ size = 18, className = '' }) {

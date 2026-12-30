@@ -24,13 +24,13 @@ function MarsRover() {
     title: 'Mars Rover Imagery & InSight Weather Archive',
     description:
       'Explore authentic NASA Mars rover photography from Curiosity, Perseverance, Opportunity, and Spirit alongside the archived InSight Mars lander weather summary.',
-    canonicalUrl: 'https://space-view-rho.vercel.app/mars-rover',
+    canonicalUrl: 'https://astroview-space.vercel.app/mars-rover',
     jsonLd: {
       '@context': 'https://schema.org',
       '@type': 'BreadcrumbList',
       itemListElement: [
-        { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://space-view-rho.vercel.app/' },
-        { '@type': 'ListItem', position: 2, name: 'Mars Rover & InSight Archive', item: 'https://space-view-rho.vercel.app/mars-rover' },
+        { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://astroview-space.vercel.app/' },
+        { '@type': 'ListItem', position: 2, name: 'Mars Rover & InSight Archive', item: 'https://astroview-space.vercel.app/mars-rover' },
       ],
     },
   });

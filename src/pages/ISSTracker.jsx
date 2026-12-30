@@ -49,13 +49,13 @@ function ISSTracker() {
     title: 'ISS Live Tracker & Humans in Orbit',
     description:
       'Track the International Space Station in real time with live altitude, velocity, ground track map, and the current roster of astronauts in orbit.',
-    canonicalUrl: 'https://space-view-rho.vercel.app/iss-tracker',
+    canonicalUrl: 'https://astroview-space.vercel.app/iss-tracker',
     jsonLd: {
       '@context': 'https://schema.org',
       '@type': 'BreadcrumbList',
       itemListElement: [
-        { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://space-view-rho.vercel.app/' },
-        { '@type': 'ListItem', position: 2, name: 'ISS Live Tracker', item: 'https://space-view-rho.vercel.app/iss-tracker' },
+        { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://astroview-space.vercel.app/' },
+        { '@type': 'ListItem', position: 2, name: 'ISS Live Tracker', item: 'https://astroview-space.vercel.app/iss-tracker' },
       ],
     },
   });

@@ -14,7 +14,7 @@ function Footer() {
               <span className="footer-brand-mark">
                 <OrbitIcon size={20} />
               </span>
-              <span className="footer-brand-name">SpaceView</span>
+              <span className="footer-brand-name">AstroView</span>
             </Link>
             <p className="footer-mission">
               An interactive orbital observatory for exploring live telemetry,
@@ -88,7 +88,7 @@ function Footer() {
               <ExternalLinkIcon size={13} />
             </a>
             <a
-              href="https://github.com/Yazechi/SpaceView-SpaceExplorationApp"
+              href="https://github.com/Yazechi/AstroView-SpaceExplorationApp"
               target="_blank"
               rel="noopener noreferrer"
               className="footer-ext-link"

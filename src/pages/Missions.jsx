@@ -9,13 +9,13 @@ function Missions() {
     title: 'Space Missions Database',
     description:
       'Browse historic and active space exploration missions including Apollo 11, Voyager 1, Hubble, ISS, Mars Curiosity, James Webb Space Telescope, and Artemis I.',
-    canonicalUrl: 'https://space-view-rho.vercel.app/missions',
+    canonicalUrl: 'https://astroview-space.vercel.app/missions',
     jsonLd: {
       '@context': 'https://schema.org',
       '@type': 'BreadcrumbList',
       itemListElement: [
-        { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://space-view-rho.vercel.app/' },
-        { '@type': 'ListItem', position: 2, name: 'Missions', item: 'https://space-view-rho.vercel.app/missions' },
+        { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://astroview-space.vercel.app/' },
+        { '@type': 'ListItem', position: 2, name: 'Missions', item: 'https://astroview-space.vercel.app/missions' },
       ],
     },
   });

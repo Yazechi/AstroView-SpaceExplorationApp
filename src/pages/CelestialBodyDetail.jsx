@@ -13,16 +13,16 @@ function CelestialBodyDetail() {
   useSEO({
     title: body ? `${body.name} — ${body.type}` : 'Celestial Body Not Found',
     description: body ? body.description : 'Requested celestial body was not found.',
-    canonicalUrl: `https://space-view-rho.vercel.app/celestial-bodies/${id}`,
+    canonicalUrl: `https://astroview-space.vercel.app/celestial-bodies/${id}`,
     robots: body ? 'index,follow' : 'noindex,follow',
     jsonLd: body
       ? {
           '@context': 'https://schema.org',
           '@type': 'BreadcrumbList',
           itemListElement: [
-            { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://space-view-rho.vercel.app/' },
-            { '@type': 'ListItem', position: 2, name: 'Celestial Bodies', item: 'https://space-view-rho.vercel.app/celestial-bodies' },
-            { '@type': 'ListItem', position: 3, name: body.name, item: `https://space-view-rho.vercel.app/celestial-bodies/${body.id}` },
+            { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://astroview-space.vercel.app/' },
+            { '@type': 'ListItem', position: 2, name: 'Celestial Bodies', item: 'https://astroview-space.vercel.app/celestial-bodies' },
+            { '@type': 'ListItem', position: 3, name: body.name, item: `https://astroview-space.vercel.app/celestial-bodies/${body.id}` },
           ],
         }
       : undefined,

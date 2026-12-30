@@ -1,6 +1,6 @@
 {
-  "name": "SpaceView",
-  "short_name": "SpaceView",
+  "name": "AstroView",
+  "short_name": "AstroView",
   "description": "Independent interactive orbital observatory powered by NASA Open APIs, NOAA SWPC, Launch Library 2, and WhereTheISS.at.",
   "start_url": "/",
   "display": "standalone",

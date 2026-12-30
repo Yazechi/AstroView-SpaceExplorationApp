@@ -1,4 +1,4 @@
-// Complete astronomical & simulation dataset for SpaceView's 3D Solar System.
+// Complete astronomical & simulation dataset for AstroView's 3D Solar System.
 // Distances and radii use a carefully tuned nonlinear visual scale so inner rocky worlds,
 // outer gas/ice giants, dwarf planets, belts, and comets are all legible together.
 

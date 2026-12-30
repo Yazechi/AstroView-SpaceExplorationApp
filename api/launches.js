@@ -16,7 +16,7 @@ export default async function handler(req, res) {
   if (search) params.set('search', search);
 
   const upstreamUrl = `${LL2_BASE}/launches/upcoming/?${params.toString()}`;
-  const headers = { Accept: 'application/json', 'User-Agent': 'SpaceView-App/2.0' };
+  const headers = { Accept: 'application/json', 'User-Agent': 'AstroView-App/2.0' };
   if (process.env.LL2_API_KEY) {
     headers.Authorization = `Token ${process.env.LL2_API_KEY}`;
   }

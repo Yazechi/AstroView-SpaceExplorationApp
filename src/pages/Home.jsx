@@ -112,8 +112,8 @@ function Home() {
   useSEO({
     title: 'Interactive Orbital Observatory & NASA Data',
     description:
-      'Track the ISS live, monitor upcoming rocket launches, view Earth from space, explore space weather and asteroids, and tour our 3D solar system on SpaceView.',
-    canonicalUrl: 'https://space-view-rho.vercel.app/',
+      'Track the ISS live, monitor upcoming rocket launches, view Earth from space, explore space weather and asteroids, and tour our 3D solar system on AstroView.',
+    canonicalUrl: 'https://astroview-space.vercel.app/',
   });
 
   const [utcNow, setUtcNow] = useState(() => formatUtcClock(new Date()));
@@ -253,7 +253,7 @@ function Home() {
               <span className="hud-label">Orbital Observatory // Live Telemetry</span>
             </div>
 
-            <h1 className="obs-hero-title">SpaceView</h1>
+            <h1 className="obs-hero-title">AstroView</h1>
             <p className="obs-hero-tagline">
               Real-time orbital intelligence, Earth observation, and deep-space exploration.
             </p>
@@ -558,7 +558,7 @@ function Home() {
               </div>
               <h2>Built for Curious Observers</h2>
               <p>
-                SpaceView is an independent, open-source educational observatory created by{' '}
+                AstroView is an independent, open-source educational observatory created by{' '}
                 <strong>Kevin Kristian Pakpahan (Yazechi)</strong>. All live telemetry and
                 imagery are sourced from NASA Open APIs, NOAA SWPC, The Space Devs (Launch
                 Library 2), WhereTheISS.at, and NASA Exoplanet Archive.

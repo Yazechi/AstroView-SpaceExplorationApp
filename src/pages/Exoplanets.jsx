@@ -183,8 +183,8 @@ function Exoplanets() {
   useSEO({
     title: 'Exoplanet Explorer & 3D Orbits',
     description:
-      'Explore confirmed exoplanets from the NASA Exoplanet Archive (pscomppars) with interactive 3D orbital visualization on SpaceView.',
-    canonicalUrl: 'https://space-view-rho.vercel.app/exoplanets',
+      'Explore confirmed exoplanets from the NASA Exoplanet Archive (pscomppars) with interactive 3D orbital visualization on AstroView.',
+    canonicalUrl: 'https://astroview-space.vercel.app/exoplanets',
   });
 
   const [allPlanets, setAllPlanets] = useState([]);

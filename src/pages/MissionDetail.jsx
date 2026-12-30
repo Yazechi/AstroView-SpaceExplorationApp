@@ -13,16 +13,16 @@ function MissionDetail() {
   useSEO({
     title: mission ? mission.name : 'Mission Not Found',
     description: mission ? mission.description : 'Requested space mission was not found.',
-    canonicalUrl: `https://space-view-rho.vercel.app/missions/${id}`,
+    canonicalUrl: `https://astroview-space.vercel.app/missions/${id}`,
     robots: mission ? 'index,follow' : 'noindex,follow',
     jsonLd: mission
       ? {
           '@context': 'https://schema.org',
           '@type': 'BreadcrumbList',
           itemListElement: [
-            { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://space-view-rho.vercel.app/' },
-            { '@type': 'ListItem', position: 2, name: 'Missions', item: 'https://space-view-rho.vercel.app/missions' },
-            { '@type': 'ListItem', position: 3, name: mission.name, item: `https://space-view-rho.vercel.app/missions/${mission.id}` },
+            { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://astroview-space.vercel.app/' },
+            { '@type': 'ListItem', position: 2, name: 'Missions', item: 'https://astroview-space.vercel.app/missions' },
+            { '@type': 'ListItem', position: 3, name: mission.name, item: `https://astroview-space.vercel.app/missions/${mission.id}` },
           ],
         }
       : undefined,

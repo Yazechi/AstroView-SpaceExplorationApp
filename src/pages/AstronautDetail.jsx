@@ -13,16 +13,16 @@ function AstronautDetail() {
   useSEO({
     title: astronaut ? astronaut.name : 'Astronaut Not Found',
     description: astronaut ? astronaut.bio : 'Requested astronaut profile was not found.',
-    canonicalUrl: `https://space-view-rho.vercel.app/astronauts/${id}`,
+    canonicalUrl: `https://astroview-space.vercel.app/astronauts/${id}`,
     robots: astronaut ? 'index,follow' : 'noindex,follow',
     jsonLd: astronaut
       ? {
           '@context': 'https://schema.org',
           '@type': 'BreadcrumbList',
           itemListElement: [
-            { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://space-view-rho.vercel.app/' },
-            { '@type': 'ListItem', position: 2, name: 'Astronauts', item: 'https://space-view-rho.vercel.app/astronauts' },
-            { '@type': 'ListItem', position: 3, name: astronaut.name, item: `https://space-view-rho.vercel.app/astronauts/${astronaut.id}` },
+            { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://astroview-space.vercel.app/' },
+            { '@type': 'ListItem', position: 2, name: 'Astronauts', item: 'https://astroview-space.vercel.app/astronauts' },
+            { '@type': 'ListItem', position: 3, name: astronaut.name, item: `https://astroview-space.vercel.app/astronauts/${astronaut.id}` },
           ],
         }
       : undefined,

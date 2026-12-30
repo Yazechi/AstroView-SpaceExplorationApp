@@ -27,8 +27,8 @@ function Asteroids() {
   useSEO({
     title: 'Near-Earth Asteroid Radar & Tracker',
     description:
-      'Track near-Earth asteroids and monitor orbital approaches within lunar distances using live NASA NeoWS data with SpaceView.',
-    canonicalUrl: 'https://space-view-rho.vercel.app/asteroids',
+      'Track near-Earth asteroids and monitor orbital approaches within lunar distances using live NASA NeoWS data with AstroView.',
+    canonicalUrl: 'https://astroview-space.vercel.app/asteroids',
   });
 
   const [startDate, setStartDate] = useState(() => formatDate(new Date()));

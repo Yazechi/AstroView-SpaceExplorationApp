@@ -7,21 +7,21 @@ function SolarSystemPage() {
     title: '3D Interactive Solar System Observatory',
     description:
       'Explore an animated 3D Solar System built with Three.js featuring procedural planetary textures, 26 major moons, 5 dwarf planets, the Asteroid & Kuiper Belts, Halley & Hale-Bopp comets, and Voyager 1 & JWST.',
-    canonicalUrl: 'https://space-view-rho.vercel.app/solar-system',
+    canonicalUrl: 'https://astroview-space.vercel.app/solar-system',
     jsonLd: [
       {
         '@context': 'https://schema.org',
         '@type': 'BreadcrumbList',
         itemListElement: [
-          { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://space-view-rho.vercel.app/' },
-          { '@type': 'ListItem', position: 2, name: 'Solar System 3D', item: 'https://space-view-rho.vercel.app/solar-system' },
+          { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://astroview-space.vercel.app/' },
+          { '@type': 'ListItem', position: 2, name: 'Solar System 3D', item: 'https://astroview-space.vercel.app/solar-system' },
         ],
       },
       {
         '@context': 'https://schema.org',
         '@type': 'WebApplication',
-        name: 'SpaceView 3D Solar System Observatory',
-        url: 'https://space-view-rho.vercel.app/solar-system',
+        name: 'AstroView 3D Solar System Observatory',
+        url: 'https://astroview-space.vercel.app/solar-system',
         applicationCategory: 'EducationalApplication',
         operatingSystem: 'Web',
         description:

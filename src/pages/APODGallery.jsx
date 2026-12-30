@@ -41,13 +41,13 @@ function APODGallery() {
     title: 'NASA Astronomy Picture of the Day Gallery',
     description:
       'Browse NASA Astronomy Picture of the Day archives with date filtering, credits, detailed explanations, and personal wallpaper export.',
-    canonicalUrl: 'https://space-view-rho.vercel.app/apod-gallery',
+    canonicalUrl: 'https://astroview-space.vercel.app/apod-gallery',
     jsonLd: {
       '@context': 'https://schema.org',
       '@type': 'BreadcrumbList',
       itemListElement: [
-        { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://space-view-rho.vercel.app/' },
-        { '@type': 'ListItem', position: 2, name: 'APOD Gallery', item: 'https://space-view-rho.vercel.app/apod-gallery' },
+        { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://astroview-space.vercel.app/' },
+        { '@type': 'ListItem', position: 2, name: 'APOD Gallery', item: 'https://astroview-space.vercel.app/apod-gallery' },
       ],
     },
   });
@@ -146,12 +146,12 @@ function APODGallery() {
       const credit = selectedItem.copyright ? `Credit: ${selectedItem.copyright}` : 'Credit: NASA APOD';
       ctx.fillStyle = '#9ec5e6';
       ctx.font = `400 ${Math.round(titleSize * 0.5)}px sans-serif`;
-      ctx.fillText(`${selectedItem.date} · ${credit} · SpaceView`, pad, height - Math.round(height * 0.04));
+      ctx.fillText(`${selectedItem.date} · ${credit} · AstroView`, pad, height - Math.round(height * 0.04));
 
       const dataUrl = canvas.toDataURL('image/jpeg', 0.92);
       const a = document.createElement('a');
       a.href = dataUrl;
-      a.download = `spaceview-apod-${selectedItem.date}-${width}x${height}.jpg`;
+      a.download = `astroview-apod-${selectedItem.date}-${width}x${height}.jpg`;
       a.click();
       setExportStatus({ type: 'success', text: `${label} wallpaper saved.` });
     } catch (err) {

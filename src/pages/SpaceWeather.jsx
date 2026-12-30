@@ -39,13 +39,13 @@ function SpaceWeather() {
     title: 'Live Space Weather & Solar Activity',
     description:
       'Monitor real-time NOAA SWPC planetary Kp index, solar wind speed, IMF Bz, GOES X-ray flux, and NASA DONKI solar flares, CMEs, geomagnetic storms, and SEPs.',
-    canonicalUrl: 'https://space-view-rho.vercel.app/space-weather',
+    canonicalUrl: 'https://astroview-space.vercel.app/space-weather',
     jsonLd: {
       '@context': 'https://schema.org',
       '@type': 'BreadcrumbList',
       itemListElement: [
-        { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://space-view-rho.vercel.app/' },
-        { '@type': 'ListItem', position: 2, name: 'Space Weather', item: 'https://space-view-rho.vercel.app/space-weather' },
+        { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://astroview-space.vercel.app/' },
+        { '@type': 'ListItem', position: 2, name: 'Space Weather', item: 'https://astroview-space.vercel.app/space-weather' },
       ],
     },
   });

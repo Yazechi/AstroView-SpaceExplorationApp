@@ -38,10 +38,10 @@ export function useSEO({
   const serializedJsonLd = jsonLd ? JSON.stringify(jsonLd) : '';
 
   useEffect(() => {
-    const baseTitle = 'SpaceView';
+    const baseTitle = 'AstroView';
     const fullTitle = title
       ? `${title} | ${baseTitle}`
-      : 'SpaceView - Interactive Orbital Observatory & NASA Data';
+      : 'AstroView - Interactive Orbital Observatory & NASA Data';
     document.title = fullTitle;
 
     if (description) {

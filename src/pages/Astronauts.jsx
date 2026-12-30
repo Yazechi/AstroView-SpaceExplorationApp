@@ -11,13 +11,13 @@ function Astronauts() {
     title: 'Astronaut Profiles & Humans in Space',
     description:
       'Discover pioneering astronauts and cosmonauts alongside a live roster of crew members currently aboard the ISS and Tiangong space stations.',
-    canonicalUrl: 'https://space-view-rho.vercel.app/astronauts',
+    canonicalUrl: 'https://astroview-space.vercel.app/astronauts',
     jsonLd: {
       '@context': 'https://schema.org',
       '@type': 'BreadcrumbList',
       itemListElement: [
-        { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://space-view-rho.vercel.app/' },
-        { '@type': 'ListItem', position: 2, name: 'Astronauts', item: 'https://space-view-rho.vercel.app/astronauts' },
+        { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://astroview-space.vercel.app/' },
+        { '@type': 'ListItem', position: 2, name: 'Astronauts', item: 'https://astroview-space.vercel.app/astronauts' },
       ],
     },
   });

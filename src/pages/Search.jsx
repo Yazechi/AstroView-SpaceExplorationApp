@@ -7,9 +7,9 @@ import '../styles/Search.css';
 
 function Search() {
   useSEO({
-    title: 'Search SpaceView',
-    description: 'Search missions, astronauts, planets, dwarf planets, and moons across SpaceView.',
-    canonicalUrl: 'https://space-view-rho.vercel.app/search',
+    title: 'Search AstroView',
+    description: 'Search missions, astronauts, planets, dwarf planets, and moons across AstroView.',
+    canonicalUrl: 'https://astroview-space.vercel.app/search',
     robots: 'noindex,follow',
   });
 
@@ -59,7 +59,7 @@ function Search() {
     <div className="page">
       <div className="container">
         <p className="hud-label">GLOBAL INDEX // QUICK SEARCH</p>
-        <h1 className="page-title">Search SpaceView</h1>
+        <h1 className="page-title">Search AstroView</h1>
         <p className="page-subtitle">
           Search across missions, astronauts, planets, dwarf planets, and moons.
         </p>

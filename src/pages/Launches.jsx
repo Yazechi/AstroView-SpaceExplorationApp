@@ -133,12 +133,12 @@ function Launches() {
     title: 'Upcoming Rocket Launches & Live T-Minus Countdowns',
     description:
       'Track upcoming orbital rocket launches worldwide with live T-minus countdowns, mission profiles, launch pads, and status updates powered by Launch Library 2 v2.3.0.',
-    canonicalUrl: 'https://space-view-rho.vercel.app/launches',
+    canonicalUrl: 'https://astroview-space.vercel.app/launches',
   });
 
   // Inject BreadcrumbList JSON-LD structured data
   useEffect(() => {
-    const scriptId = 'spaceview-launches-breadcrumb-ld';
+    const scriptId = 'astroview-launches-breadcrumb-ld';
     const existing = document.getElementById(scriptId);
     if (existing) existing.remove();
 
@@ -149,8 +149,8 @@ function Launches() {
       '@context': 'https://schema.org',
       '@type': 'BreadcrumbList',
       itemListElement: [
-        { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://space-view-rho.vercel.app/' },
-        { '@type': 'ListItem', position: 2, name: 'Launches', item: 'https://space-view-rho.vercel.app/launches' },
+        { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://astroview-space.vercel.app/' },
+        { '@type': 'ListItem', position: 2, name: 'Launches', item: 'https://astroview-space.vercel.app/launches' },
       ],
     });
     document.head.appendChild(script);

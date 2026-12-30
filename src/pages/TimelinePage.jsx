@@ -7,13 +7,13 @@ function TimelinePage() {
     title: 'Space Exploration Timeline',
     description:
       'Journey through the major milestones of human and robotic space exploration, from Sputnik 1 in 1957 to the James Webb Space Telescope and Artemis I.',
-    canonicalUrl: 'https://space-view-rho.vercel.app/timeline',
+    canonicalUrl: 'https://astroview-space.vercel.app/timeline',
     jsonLd: {
       '@context': 'https://schema.org',
       '@type': 'BreadcrumbList',
       itemListElement: [
-        { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://space-view-rho.vercel.app/' },
-        { '@type': 'ListItem', position: 2, name: 'Timeline', item: 'https://space-view-rho.vercel.app/timeline' },
+        { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://astroview-space.vercel.app/' },
+        { '@type': 'ListItem', position: 2, name: 'Timeline', item: 'https://astroview-space.vercel.app/timeline' },
       ],
     },
   });

@@ -109,15 +109,15 @@ function Credits() {
     title: 'Credits, Data Sources & Attribution',
     description:
       'Attribution for Kevin Kristian Pakpahan (Yazechi), NASA Open APIs, NOAA SWPC, The Space Devs Launch Library 2, WhereTheISS.at, and NASA media usage guidelines.',
-    canonicalUrl: 'https://space-view-rho.vercel.app/credits',
+    canonicalUrl: 'https://astroview-space.vercel.app/credits',
     jsonLd: [
       {
         '@context': 'https://schema.org',
         '@type': 'AboutPage',
-        name: 'SpaceView Credits & Data Sources',
-        url: 'https://space-view-rho.vercel.app/credits',
+        name: 'AstroView Credits & Data Sources',
+        url: 'https://astroview-space.vercel.app/credits',
         description:
-          'Attribution, NASA non-endorsement notice, and complete open space data source list for SpaceView.',
+          'Attribution, NASA non-endorsement notice, and complete open space data source list for AstroView.',
         author: {
           '@type': 'Person',
           name: 'Kevin Kristian Pakpahan',
@@ -133,13 +133,13 @@ function Credits() {
             '@type': 'ListItem',
             position: 1,
             name: 'Home',
-            item: 'https://space-view-rho.vercel.app/',
+            item: 'https://astroview-space.vercel.app/',
           },
           {
             '@type': 'ListItem',
             position: 2,
             name: 'Credits & Sources',
-            item: 'https://space-view-rho.vercel.app/credits',
+            item: 'https://astroview-space.vercel.app/credits',
           },
         ],
       },
@@ -153,7 +153,7 @@ function Credits() {
           <span className="hud-label">Transparency &amp; Attribution</span>
           <h1 className="page-title">Credits &amp; Data Sources</h1>
           <p className="page-subtitle">
-            SpaceView brings together public astronomical datasets, live orbital
+            AstroView brings together public astronomical datasets, live orbital
             telemetry, and curated spaceflight history. Below is full attribution
             for the project creator, scientific agencies, and open APIs.
           </p>
@@ -166,7 +166,7 @@ function Credits() {
               <span className="hud-label">Creator &amp; Owner</span>
               <h2>Kevin Kristian Pakpahan (Yazechi)</h2>
               <p>
-                SpaceView is an independent, open-source interactive space
+                AstroView is an independent, open-source interactive space
                 exploration observatory built to make live orbital telemetry,
                 planetary science, and NASA open data approachable in a clean
                 web interface.
@@ -191,7 +191,7 @@ function Credits() {
                 <ExternalLinkIcon size={15} />
               </a>
               <a
-                href="https://github.com/Yazechi/SpaceView-SpaceExplorationApp"
+                href="https://github.com/Yazechi/AstroView-SpaceExplorationApp"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="btn btn-secondary"
@@ -212,14 +212,14 @@ function Credits() {
                 <h3>Non-Endorsement Notice</h3>
               </div>
               <p>
-                SpaceView is an independent educational project. It is{' '}
+                AstroView is an independent educational project. It is{' '}
                 <strong>not affiliated with, sponsored by, or endorsed by</strong>{' '}
                 NASA, NOAA, JPL, Caltech/IPAC, The Space Devs, or any other
                 government or commercial space agency.
               </p>
               <p>
                 Protected NASA insignia, logotypes, and identifiers governed by{' '}
-                <strong>14 CFR Part 1221</strong> are not used as SpaceView
+                <strong>14 CFR Part 1221</strong> are not used as AstroView
                 branding.
               </p>
             </article>

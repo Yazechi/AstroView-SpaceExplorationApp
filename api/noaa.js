@@ -22,7 +22,7 @@ export default async function handler(req, res) {
 
   try {
     const upstream = await fetch(`${NOAA_BASE}/${path}`, {
-      headers: { Accept: 'application/json', 'User-Agent': 'SpaceView-App/2.0' },
+      headers: { Accept: 'application/json', 'User-Agent': 'AstroView-App/2.0' },
     });
     const text = await upstream.text();
     res.setHeader('Content-Type', 'application/json; charset=utf-8');
