@@ -1,359 +1,367 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
+import L from 'leaflet';
+import 'leaflet/dist/leaflet.css';
+import { getISSPosition, getPeopleInSpace } from '../services/nasaApi';
 import useSEO from '../hooks/useSEO';
+import LoadingSpinner from '../components/LoadingSpinner/LoadingSpinner';
+import ErrorMessage from '../components/ErrorMessage/ErrorMessage';
+import {
+  GlobeIcon,
+  SatelliteIcon,
+  UsersIcon,
+  GaugeIcon,
+  OrbitIcon,
+} from '../components/Icons/Icons';
 import '../styles/ISSTracker.css';
 
-const ISS_API = 'https://api.wheretheiss.at/v1/satellites/25544';
-
-// 100% free, public, high-reliability basemaps that DO NOT require any API key or subscription
 const TILE_PROVIDERS = {
   dark: {
-    name: 'Dark Canvas',
-    base: 'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}',
-    ref: 'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Reference/MapServer/tile/{z}/{y}/{x}',
-    maxZoom: 16,
-    attribution: 'Tiles &copy; Esri &mdash; Esri, DeLorme, NAVTEQ',
+    name: 'Dark Observatory',
+    url: 'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png',
+    attribution: '&copy; OpenStreetMap contributors &copy; CARTO',
+    maxZoom: 18,
   },
   satellite: {
-    name: 'Satellite (Orbit View)',
-    base: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
-    ref: null,
-    maxZoom: 18,
+    name: 'Esri Satellite',
+    url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
     attribution: 'Tiles &copy; Esri &mdash; Source: Esri, Maxar, Earthstar Geographics',
+    maxZoom: 18,
   },
-  osm: {
-    name: 'Street Map',
-    base: 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
-    ref: null,
-    maxZoom: 19,
+  street: {
+    name: 'OpenStreetMap',
+    url: 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
     attribution: '&copy; OpenStreetMap contributors',
+    maxZoom: 19,
   },
 };
 
+function createISSIcon() {
+  return L.divIcon({
+    className: 'iss-map-marker',
+    html: '<div class="iss-marker-pulse"></div><div class="iss-marker-core">ISS</div>',
+    iconSize: [44, 44],
+    iconAnchor: [22, 22],
+  });
+}
+
 function ISSTracker() {
   useSEO({
-    title: 'Live ISS Tracker & Orbit Map',
-    description: 'Track the International Space Station in real time with live orbital coordinates, ground speed, altitude, and telemetry map without API keys.',
+    title: 'ISS Live Tracker & Humans in Orbit',
+    description:
+      'Track the International Space Station in real time with live altitude, velocity, ground track map, and the current roster of astronauts in orbit.',
     canonicalUrl: 'https://space-view-rho.vercel.app/iss-tracker',
-  });
-
-  const [position, setPosition] = useState(null);
-  const [error, setError] = useState(null);
-  const [isPaused, setIsPaused] = useState(false);
-  const [followISS, setFollowISS] = useState(true);
-  const [mapStyle, setMapStyle] = useState('dark');
-  const [history, setHistory] = useState(() => {
-    try {
-      const saved = localStorage.getItem('iss_trail_history');
-      return saved ? JSON.parse(saved) : [];
-    } catch {
-      return [];
-    }
+    jsonLd: {
+      '@context': 'https://schema.org',
+      '@type': 'BreadcrumbList',
+      itemListElement: [
+        { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://space-view-rho.vercel.app/' },
+        { '@type': 'ListItem', position: 2, name: 'ISS Live Tracker', item: 'https://space-view-rho.vercel.app/iss-tracker' },
+      ],
+    },
   });
 
   const mapContainerRef = useRef(null);
   const mapRef = useRef(null);
-  const baseTileRef = useRef(null);
-  const refTileRef = useRef(null);
   const markerRef = useRef(null);
-  const polylineRef = useRef(null);
-  const intervalRef = useRef(null);
-  const followRef = useRef(followISS);
+  const pathLineRef = useRef(null);
+  const tileLayerRef = useRef(null);
+  const historyRef = useRef([]);
+  const followRef = useRef(true);
 
-  // Keep followRef synchronized with state
+  const [iss, setIss] = useState(null);
+  const [crew, setCrew] = useState(null);
+  const [crewError, setCrewError] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
+  const [mapStyle, setMapStyle] = useState('dark');
+  const [followISS, setFollowISS] = useState(true);
+  const [historyCount, setHistoryCount] = useState(0);
+
   useEffect(() => {
     followRef.current = followISS;
   }, [followISS]);
 
-  // Apply Tile Layers based on selected style
-  const applyTileLayer = useCallback((styleKey) => {
-    const L = window.L;
-    if (!L || !mapRef.current) return;
-
-    const provider = TILE_PROVIDERS[styleKey] || TILE_PROVIDERS.dark;
-
-    // Remove existing tile layers if present
-    if (baseTileRef.current) {
-      mapRef.current.removeLayer(baseTileRef.current);
-      baseTileRef.current = null;
-    }
-    if (refTileRef.current) {
-      mapRef.current.removeLayer(refTileRef.current);
-      refTileRef.current = null;
-    }
-
-    // Add base tiles
-    baseTileRef.current = L.tileLayer(provider.base, {
-      maxZoom: provider.maxZoom,
-      attribution: provider.attribution,
-    }).addTo(mapRef.current);
-
-    // Add reference labels overlay if available (e.g. for Dark Canvas)
-    if (provider.ref) {
-      refTileRef.current = L.tileLayer(provider.ref, {
-        maxZoom: provider.maxZoom,
-      }).addTo(mapRef.current);
-    }
-  }, []);
-
-  // Initialize Map with resilient script readiness check
+  // Initialize Leaflet map once
   useEffect(() => {
-    let checkTimer;
+    if (!mapContainerRef.current || mapRef.current) return;
+    const provider = TILE_PROVIDERS.dark;
+    const map = L.map(mapContainerRef.current, {
+      center: [0, 0],
+      zoom: 3,
+      minZoom: 2,
+      maxZoom: 12,
+      attributionControl: true,
+      worldCopyJump: true,
+    });
 
-    const initMap = () => {
-      const L = window.L;
-      if (!L || !mapContainerRef.current || mapRef.current) return;
+    const tiles = L.tileLayer(provider.url, {
+      attribution: provider.attribution,
+      maxZoom: provider.maxZoom,
+    }).addTo(map);
 
-      // Create Leaflet map instance
-      mapRef.current = L.map(mapContainerRef.current, {
-        zoomControl: true,
-        attributionControl: false,
-      }).setView([0, 0], 2);
+    const marker = L.marker([0, 0], { icon: createISSIcon() }).addTo(map);
+    const polyline = L.polyline([], {
+      color: '#38bdf8',
+      weight: 2,
+      opacity: 0.85,
+      dashArray: '6 5',
+    }).addTo(map);
 
-      // Apply initial tiles (Esri Dark Canvas by default - no API key needed)
-      applyTileLayer(mapStyle);
-
-      // Initialize path polyline for ISS orbit history
-      polylineRef.current = L.polyline(history, {
-        color: '#00d4ff',
-        weight: 3,
-        opacity: 0.85,
-      }).addTo(mapRef.current);
-
-      // Center map on last saved coordinate if available
-      if (history.length > 0) {
-        mapRef.current.setView(history[history.length - 1], 3);
-      }
-    };
-
-    if (window.L) {
-      initMap();
-    } else {
-      checkTimer = setInterval(() => {
-        if (window.L) {
-          clearInterval(checkTimer);
-          initMap();
-        }
-      }, 100);
-    }
+    mapRef.current = map;
+    tileLayerRef.current = tiles;
+    markerRef.current = marker;
+    pathLineRef.current = polyline;
 
     return () => {
-      if (checkTimer) clearInterval(checkTimer);
-      if (mapRef.current) {
-        mapRef.current.remove();
-        mapRef.current = null;
-        baseTileRef.current = null;
-        refTileRef.current = null;
-        markerRef.current = null;
-        polylineRef.current = null;
-      }
+      map.remove();
+      mapRef.current = null;
+      tileLayerRef.current = null;
+      markerRef.current = null;
+      pathLineRef.current = null;
     };
   }, []);
 
-  // Update tile style when user clicks map style selector
-  const handleStyleChange = (styleKey) => {
-    setMapStyle(styleKey);
-    applyTileLayer(styleKey);
-  };
-
-  // Sync history state changes with polyline map overlay and localStorage
+  // Swap tile layer cleanly when user switches style
   useEffect(() => {
-    try {
-      localStorage.setItem('iss_trail_history', JSON.stringify(history));
-    } catch (err) {
-      void err;
+    const map = mapRef.current;
+    if (!map) return;
+    const provider = TILE_PROVIDERS[mapStyle] || TILE_PROVIDERS.dark;
+    if (tileLayerRef.current) {
+      map.removeLayer(tileLayerRef.current);
     }
+    tileLayerRef.current = L.tileLayer(provider.url, {
+      attribution: provider.attribution,
+      maxZoom: provider.maxZoom,
+    }).addTo(map);
+  }, [mapStyle]);
 
-    if (polylineRef.current) {
-      polylineRef.current.setLatLngs(history);
-    }
-  }, [history]);
-
-  const fetchPosition = useCallback(async () => {
+  const fetchISS = useCallback(async () => {
     try {
-      const res = await fetch(ISS_API);
-      if (!res.ok) throw new Error('Failed to fetch ISS position');
-      const data = await res.json();
-
-      const pos = {
-        lat: data.latitude,
-        lng: data.longitude,
-        velocity: data.velocity,
-        altitude: data.altitude,
-        timestamp: data.timestamp,
-        visibility: data.visibility,
-      };
-
-      setPosition(pos);
+      const data = await getISSPosition();
+      setIss(data);
       setError(null);
 
-      // Update map position and marker
-      const L = window.L;
-      if (L && mapRef.current) {
-        const latlng = [pos.lat, pos.lng];
-
-        // Center map on ISS on first load
-        if (!markerRef.current) {
-          mapRef.current.setView(latlng, 3);
-
-          // Create custom pulsing ISS icon
-          const issIcon = L.divIcon({
-            className: 'custom-iss-icon',
-            html: `
-              <div class="pulsing-marker">
-                <div class="inner-dot"></div>
-                <div class="outer-ring"></div>
-              </div>
-            `,
-            iconSize: [24, 24],
-            iconAnchor: [12, 12],
-          });
-
-          // Add ISS marker
-          markerRef.current = L.marker(latlng, { icon: issIcon })
-            .addTo(mapRef.current)
-            .bindPopup(`<b>ISS Location</b><br>Lat: ${pos.lat.toFixed(4)}<br>Lng: ${pos.lng.toFixed(4)}<br>Alt: ${pos.altitude.toFixed(1)} km<br>Vel: ${pos.velocity.toFixed(1)} km/h`)
-            .openPopup();
+      const lat = Number(data.latitude);
+      const lon = Number(data.longitude);
+      if (Number.isFinite(lat) && Number.isFinite(lon)) {
+        // Avoid drawing ugly horizontal wrap lines across the antimeridian
+        const hist = historyRef.current;
+        const last = hist[hist.length - 1];
+        if (last && Math.abs(last[1] - lon) > 180) {
+          historyRef.current = [[lat, lon]];
         } else {
-          // Update marker position & popup
-          markerRef.current.setLatLng(latlng);
-          const popup = markerRef.current.getPopup();
-          if (popup) {
-            popup.setContent(`<b>ISS Location</b><br>Lat: ${pos.lat.toFixed(4)}<br>Lng: ${pos.lng.toFixed(4)}<br>Alt: ${pos.altitude.toFixed(1)} km<br>Vel: ${pos.velocity.toFixed(1)} km/h`);
-          }
-
-          // Smoothly pan map to follow the ISS if follow mode is active
-          if (followRef.current) {
-            mapRef.current.panTo(latlng);
-          }
+          hist.push([lat, lon]);
+          if (hist.length > 180) hist.shift();
         }
+        setHistoryCount(historyRef.current.length);
 
-        // Add coordinate to trail (avoid duplicate updates)
-        setHistory((prev) => {
-          const lastPoint = prev[prev.length - 1];
-          if (lastPoint && lastPoint[0] === latlng[0] && lastPoint[1] === latlng[1]) {
-            return prev;
-          }
-          return [...prev, latlng].slice(-100);
-        });
+        if (markerRef.current) markerRef.current.setLatLng([lat, lon]);
+        if (pathLineRef.current) pathLineRef.current.setLatLngs(historyRef.current);
+        if (mapRef.current && followRef.current) {
+          mapRef.current.setView([lat, lon], mapRef.current.getZoom(), { animate: true });
+        }
       }
     } catch (err) {
-      setError(err.message);
+      setError(err.message || 'Unable to fetch live ISS telemetry.');
+    } finally {
+      setLoading(false);
     }
   }, []);
 
   useEffect(() => {
-    fetchPosition();
-    if (!isPaused) {
-      intervalRef.current = setInterval(fetchPosition, 5000);
-    }
-    return () => clearInterval(intervalRef.current);
-  }, [fetchPosition, isPaused]);
+    fetchISS();
+    const timer = setInterval(fetchISS, 5000);
+    return () => clearInterval(timer);
+  }, [fetchISS]);
 
-  const handleClearTrail = () => {
-    setHistory([]);
-    try {
-      localStorage.removeItem('iss_trail_history');
-    } catch (err) {
-      void err;
-    }
-    if (polylineRef.current) {
-      polylineRef.current.setLatLngs([]);
-    }
-  };
+  useEffect(() => {
+    let cancelled = false;
+    getPeopleInSpace()
+      .then((data) => {
+        if (!cancelled) setCrew(data);
+      })
+      .catch((err) => {
+        if (!cancelled) setCrewError(err.message);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
-  const handleCenterOnISS = () => {
-    if (position && mapRef.current) {
-      mapRef.current.setView([position.lat, position.lng], 4);
+  const recenterOnISS = () => {
+    if (iss && mapRef.current) {
+      mapRef.current.setView([iss.latitude, iss.longitude], 4, { animate: true });
       setFollowISS(true);
     }
   };
 
   return (
-    <div className="iss-tracker-page">
-      <div className="iss-hero">
-        <h1>ISS Live Tracker</h1>
-        <p>Track the International Space Station in real-time on an interactive map</p>
-      </div>
-
-      {position && (
-        <div className="iss-stats">
-          <div className="iss-stat">
-            <span className="stat-label">Latitude</span>
-            <span className="stat-value">{position.lat.toFixed(4)}</span>
+    <div className="page">
+      <div className="container">
+        <div className="iss-header">
+          <div>
+            <p className="hud-label">NORAD 25544 // REAL-TIME TELEMETRY</p>
+            <h1 className="page-title">ISS Live Tracker</h1>
+            <p className="page-subtitle">
+              Real-time orbital position, velocity, ground track, and current crew aboard orbiting stations.
+            </p>
           </div>
-          <div className="iss-stat">
-            <span className="stat-label">Longitude</span>
-            <span className="stat-value">{position.lng.toFixed(4)}</span>
-          </div>
-          <div className="iss-stat">
-            <span className="stat-label">Altitude</span>
-            <span className="stat-value">{position.altitude.toFixed(1)} km</span>
-          </div>
-          <div className="iss-stat">
-            <span className="stat-label">Velocity</span>
-            <span className="stat-value">{position.velocity.toFixed(1)} km/h</span>
+          <div className="iss-live-badge">
+            <span className="live-dot" />
+            <span>Updating every 5s</span>
           </div>
         </div>
-      )}
 
-      <div className="iss-controls">
-        <button onClick={() => setIsPaused(!isPaused)}>
-          {isPaused ? 'Resume Tracking' : 'Pause Tracking'}
-        </button>
-        <button onClick={handleClearTrail}>Clear Trail</button>
-        <button
-          className={followISS ? 'active' : ''}
-          onClick={() => setFollowISS(!followISS)}
-          title="Auto-pan map to ISS location"
-        >
-          {followISS ? 'Follow ISS: ON' : 'Follow ISS: OFF'}
-        </button>
-        <button onClick={handleCenterOnISS} title="Center view directly on the ISS">
-          Recenter ISS
-        </button>
+        {error && !iss && <ErrorMessage message={error} onRetry={fetchISS} />}
+        {loading && !iss && <LoadingSpinner message="Acquiring ISS orbital signal..." />}
 
-        <div className="iss-style-toggle" role="group" aria-label="Map style selector">
-          {Object.entries(TILE_PROVIDERS).map(([key, provider]) => (
-            <button
-              key={key}
-              className={mapStyle === key ? 'active' : ''}
-              onClick={() => handleStyleChange(key)}
+        {iss && (
+          <div className="iss-telemetry-grid">
+            <div className="iss-stat-card hud-panel">
+              <div className="iss-stat-head">
+                <GlobeIcon size={16} />
+                <span>Latitude / Longitude</span>
+              </div>
+              <div className="iss-stat-value telemetry-num">
+                {iss.latitude.toFixed(3)}&deg;, {iss.longitude.toFixed(3)}&deg;
+              </div>
+              <div className="iss-stat-sub">
+                {iss.visibility === 'daylight' ? 'In Sunlight' : 'In Earth Shadow'}
+              </div>
+            </div>
+
+            <div className="iss-stat-card hud-panel">
+              <div className="iss-stat-head">
+                <OrbitIcon size={16} />
+                <span>Altitude</span>
+              </div>
+              <div className="iss-stat-value telemetry-num">
+                {iss.altitude.toFixed(1)} <span className="iss-unit">km</span>
+              </div>
+              <div className="iss-stat-sub">Low Earth Orbit</div>
+            </div>
+
+            <div className="iss-stat-card hud-panel">
+              <div className="iss-stat-head">
+                <GaugeIcon size={16} />
+                <span>Velocity</span>
+              </div>
+              <div className="iss-stat-value telemetry-num">
+                {Math.round(iss.velocity).toLocaleString()} <span className="iss-unit">km/h</span>
+              </div>
+              <div className="iss-stat-sub">
+                {(iss.velocity / 3600).toFixed(2)} km/s
+              </div>
+            </div>
+
+            <div className="iss-stat-card hud-panel">
+              <div className="iss-stat-head">
+                <SatelliteIcon size={16} />
+                <span>Ground Track</span>
+              </div>
+              <div className="iss-stat-value telemetry-num">
+                {historyCount} <span className="iss-unit">pts</span>
+              </div>
+              <div className="iss-stat-sub">
+                Footprint: {Math.round(iss.footprint || 4500)} km
+              </div>
+            </div>
+          </div>
+        )}
+
+        <div className="iss-map-shell hud-panel">
+          <div className="iss-map-toolbar">
+            <div className="iss-style-switcher" role="group" aria-label="Map tile style">
+              {Object.entries(TILE_PROVIDERS).map(([key, provider]) => (
+                <button
+                  key={key}
+                  type="button"
+                  className={`iss-toolbar-btn ${mapStyle === key ? 'active' : ''}`}
+                  onClick={() => setMapStyle(key)}
+                >
+                  {provider.name}
+                </button>
+              ))}
+            </div>
+            <div className="iss-map-actions">
+              <button
+                type="button"
+                className={`iss-toolbar-btn ${followISS ? 'active' : ''}`}
+                onClick={() => setFollowISS((v) => !v)}
+              >
+                {followISS ? 'Lock: On' : 'Lock: Off'}
+              </button>
+              <button
+                type="button"
+                className="iss-toolbar-btn"
+                onClick={recenterOnISS}
+              >
+                Recenter
+              </button>
+            </div>
+          </div>
+
+          <div ref={mapContainerRef} className="iss-map-canvas" />
+        </div>
+
+        {/* Humans Currently in Space */}
+        <section className="iss-crew-section">
+          <div className="iss-crew-header">
+            <div className="iss-crew-title-wrap">
+              <UsersIcon size={20} />
+              <h2>Humans in Space Right Now</h2>
+            </div>
+            {crew && (
+              <span className="iss-crew-count telemetry-num">
+                {crew.number} in orbit
+              </span>
+            )}
+          </div>
+
+          {crewError && (
+            <p className="iss-crew-fallback">
+              Unable to load live orbital crew roster right now ({crewError}).
+            </p>
+          )}
+
+          {crew?.people && (
+            <div className="iss-crew-grid">
+              {crew.people.map((person) => (
+                <article key={`${person.name}-${person.spacecraft}`} className="iss-crew-card hud-panel">
+                  <div className="iss-crew-meta">
+                    <span className={`badge ${person.iss ? 'badge-active' : 'badge-completed'}`}>
+                      {person.spacecraft || 'Orbital'}
+                    </span>
+                    {person.agency && <span className="iss-crew-agency">{person.agency}</span>}
+                  </div>
+                  <h3 className="iss-crew-name">{person.name}</h3>
+                  <p className="iss-crew-role">{person.position || 'Crew Member'}</p>
+                  {person.days_in_space != null && (
+                    <p className="iss-crew-days telemetry-num">
+                      {person.days_in_space} days in space
+                    </p>
+                  )}
+                </article>
+              ))}
+            </div>
+          )}
+
+          <p className="iss-attribution">
+            Telemetry via{' '}
+            <a href="https://wheretheiss.at/" target="_blank" rel="noopener noreferrer">
+              WhereTheISS.at
+            </a>
+            . Crew roster via{' '}
+            <a
+              href="https://github.com/corquaid/international-space-station-APIs"
+              target="_blank"
+              rel="noopener noreferrer"
             >
-              {provider.name}
-            </button>
-          ))}
-        </div>
-
-        <span className="update-note">Updates every 5 seconds</span>
-      </div>
-
-      {error && <p className="iss-error">{error}</p>}
-
-      <div className="iss-map-container">
-        {/* Div container for Leaflet map */}
-        <div ref={mapContainerRef} className="iss-map"></div>
-      </div>
-
-      <div className="iss-info-section">
-        <h2>About the ISS</h2>
-        <div className="iss-facts">
-          <div className="iss-fact">
-            <h3>Orbital Speed</h3>
-            <p>The ISS travels at approximately 28,000 km/h, completing one orbit around Earth every 90 minutes.</p>
-          </div>
-          <div className="iss-fact">
-            <h3>Altitude</h3>
-            <p>It orbits at roughly 408 km above Earth's surface, in low Earth orbit (LEO).</p>
-          </div>
-          <div className="iss-fact">
-            <h3>Size</h3>
-            <p>The station spans 109 meters end-to-end, roughly the size of a football field including the solar arrays.</p>
-          </div>
-          <div className="iss-fact">
-            <h3>Crew</h3>
-            <p>Typically hosts 6-7 crew members from multiple international space agencies.</p>
-          </div>
-        </div>
+              corquaid/international-space-station-APIs
+            </a>
+            . Map tiles credited directly on the map canvas.
+          </p>
+        </section>
       </div>
     </div>
   );
