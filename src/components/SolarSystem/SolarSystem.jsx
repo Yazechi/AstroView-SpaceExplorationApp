@@ -1,308 +1,257 @@
-import { useState, useRef, useMemo } from 'react';
+import { useState, useRef, useMemo, useEffect, useCallback } from 'react';
 import { Canvas, useFrame } from '@react-three/fiber';
-import { OrbitControls, Stars } from '@react-three/drei';
 import * as THREE from 'three';
-import { planetData, celestialBodies } from '../../data/spaceData';
+import { DEFAULT_LAYERS, DWARF_PLANETS, PLANETS } from './solarSystemData';
+import { createSimulationState } from './useSimulationStore';
+import SpaceBackground from './SpaceBackground';
+import SunSystem from './SunSystem';
+import PlanetSystem from './PlanetSystem';
+import SmallBodies from './SmallBodies';
+import DeepSpaceProbes from './DeepSpaceProbes';
+import CameraRig, { DEFAULT_CAMERA_POS } from './CameraRig';
+import SolarSystemHUD from './SolarSystemHUD';
+import WebGLErrorBoundary from './WebGLErrorBoundary';
 import './SolarSystem.css';
 
-// Preset configurations for planet moons
-const MOONS_PRESETS = {
-  Earth: [
-    { name: 'Moon', color: '#c0c0c0', size: 0.12, distance: 1.1, speed: 0.9 }
-  ],
-  Mars: [
-    { name: 'Phobos', color: '#9e8a78', size: 0.06, distance: 0.7, speed: 1.3 },
-    { name: 'Deimos', color: '#8c7d70', size: 0.05, distance: 0.95, speed: 1.0 }
-  ],
-  Jupiter: [
-    { name: 'Io', color: '#dfb73c', size: 0.12, distance: 2.0, speed: 1.5 },
-    { name: 'Europa', color: '#a6c0d0', size: 0.11, distance: 2.4, speed: 1.2 },
-    { name: 'Ganymede', color: '#9d9d9d', size: 0.16, distance: 2.9, speed: 0.9 },
-    { name: 'Callisto', color: '#7a7a7a', size: 0.14, distance: 3.4, speed: 0.7 }
-  ],
-  Saturn: [
-    { name: 'Titan', color: '#dfb06c', size: 0.18, distance: 2.6, speed: 0.8 }
-  ],
-  Uranus: [
-    { name: 'Ariel', color: '#9090b0', size: 0.09, distance: 1.5, speed: 1.3 },
-    { name: 'Umbriel', color: '#707080', size: 0.08, distance: 1.8, speed: 1.0 },
-    { name: 'Titania', color: '#b0b0c0', size: 0.12, distance: 2.2, speed: 0.8 },
-    { name: 'Oberon', color: '#808090', size: 0.11, distance: 2.6, speed: 0.6 }
-  ],
-  Neptune: [
-    { name: 'Triton', color: '#a0c0c0', size: 0.14, distance: 1.6, speed: -0.9 } // Retrograde orbit
-  ]
-};
-
-// Enrich static planetData with moons
-const planetDataWithMoons = planetData.map(planet => ({
-  ...planet,
-  moons: MOONS_PRESETS[planet.name] || []
-}));
-
-function Sun() {
-  const meshRef = useRef();
-
-  useFrame(() => {
-    meshRef.current.rotation.y += 0.002;
+function SimulationClock({ simRef }) {
+  useFrame((_, rawDelta) => {
+    if (!simRef.current.playing) return;
+    const delta = Math.min(rawDelta, 0.05);
+    simRef.current.time += delta * simRef.current.speed;
   });
-
-  return (
-    <mesh ref={meshRef}>
-      <sphereGeometry args={[2.2, 32, 32]} />
-      <meshBasicMaterial color="#fdb813" />
-      <pointLight intensity={12} distance={150} decay={1.2} />
-    </mesh>
-  );
+  return null;
 }
 
-function OrbitLine({ distance, color = '#3b82f6', opacity = 0.3 }) {
-  const points = useMemo(() => {
-    const pts = [];
-    const segments = 128;
-    for (let i = 0; i <= segments; i++) {
-      const theta = (i / segments) * Math.PI * 2;
-      pts.push(new THREE.Vector3(Math.cos(theta) * distance, 0, Math.sin(theta) * distance));
-    }
-    return pts;
-  }, [distance]);
+function SolarSystemScene({
+  simRef,
+  layers,
+  selectedId,
+  resetToken,
+  onSelect,
+  objectMapRef,
+}) {
+  const sharedPlanetGeo = useMemo(() => new THREE.SphereGeometry(1, 48, 36), []);
+  const sharedMoonGeo = useMemo(() => new THREE.SphereGeometry(1, 24, 18), []);
 
-  return (
-    <line>
-      <bufferGeometry attach="geometry" setFromPoints={points} />
-      <lineBasicMaterial attach="material" color={color} opacity={opacity} transparent linewidth={1} />
-    </line>
-  );
-}
+  useEffect(() => {
+    return () => {
+      sharedPlanetGeo.dispose();
+      sharedMoonGeo.dispose();
+    };
+  }, [sharedPlanetGeo, sharedMoonGeo]);
 
-function MoonOrbitLine({ distance, color = '#4b5563', opacity = 0.2 }) {
-  const points = useMemo(() => {
-    const pts = [];
-    const segments = 64;
-    for (let i = 0; i <= segments; i++) {
-      const theta = (i / segments) * Math.PI * 2;
-      pts.push(new THREE.Vector3(Math.cos(theta) * distance, 0, Math.sin(theta) * distance));
-    }
-    return pts;
-  }, [distance]);
-
-  return (
-    <line>
-      <bufferGeometry attach="geometry" setFromPoints={points} />
-      <lineBasicMaterial attach="material" color={color} opacity={opacity} transparent linewidth={1} />
-    </line>
-  );
-}
-
-function Planet({ planet, onClick, isSelected }) {
-  const groupRef = useRef();
-  const planetRef = useRef();
-  const angle = useRef(planet.distance * 1.618);
-  const moonAngles = useRef(planet.moons.map((_, idx) => idx * 1.5 + 0.5));
-
-  useFrame((state, delta) => {
-    // Orbital motion around the Sun
-    angle.current += planet.speed * delta * 0.4;
-    const x = Math.cos(angle.current) * planet.distance;
-    const z = Math.sin(angle.current) * planet.distance;
-    groupRef.current.position.set(x, 0, z);
-
-    // Planet self-rotation
-    if (planetRef.current) {
-      planetRef.current.rotation.y += 0.005;
-    }
-
-    // Moons orbital motion
-    if (planet.moons && planet.moons.length > 0) {
-      planet.moons.forEach((moon, idx) => {
-        moonAngles.current[idx] += moon.speed * delta * 1.5;
-        const moonMesh = groupRef.current.getObjectByName(`moon-${idx}`);
-        if (moonMesh) {
-          const mx = Math.cos(moonAngles.current[idx]) * moon.distance;
-          const mz = Math.sin(moonAngles.current[idx]) * moon.distance;
-          moonMesh.position.set(mx, 0, mz);
-          moonMesh.rotation.y += 0.01;
-        }
-      });
-    }
-  });
-
-  return (
-    <group ref={groupRef}>
-      {/* The planet body */}
-      <mesh
-        ref={planetRef}
-        name="planet-body"
-        onClick={(e) => {
-          e.stopPropagation();
-          onClick(planet);
-        }}
-        onPointerOver={(e) => {
-          e.stopPropagation();
-          document.body.style.cursor = 'pointer';
-        }}
-        onPointerOut={() => {
-          document.body.style.cursor = 'default';
-        }}
-      >
-        <sphereGeometry args={[planet.size, 32, 32]} />
-        <meshStandardMaterial
-          color={planet.color}
-          emissive={isSelected ? planet.color : '#000000'}
-          emissiveIntensity={isSelected ? 0.4 : 0.05}
-          roughness={0.7}
-        />
-
-        {/* Planet Rings */}
-        {planet.name === 'Saturn' && (
-          <mesh rotation={[Math.PI / 3.2, 0, 0]}>
-            <ringGeometry args={[planet.size * 1.3, planet.size * 2.3, 64]} />
-            <meshStandardMaterial color="#c4a44a" transparent opacity={0.7} side={THREE.DoubleSide} />
-          </mesh>
-        )}
-
-        {planet.name === 'Uranus' && (
-          <mesh rotation={[Math.PI / 2.3, Math.PI / 8, 0]}>
-            <ringGeometry args={[planet.size * 1.3, planet.size * 1.7, 64]} />
-            <meshStandardMaterial color="#86e3ec" transparent opacity={0.45} side={THREE.DoubleSide} />
-          </mesh>
-        )}
-
-        {planet.name === 'Jupiter' && (
-          <mesh rotation={[Math.PI / 2, 0, 0]}>
-            <ringGeometry args={[planet.size * 1.35, planet.size * 1.55, 64]} />
-            <meshStandardMaterial color="#c88b3a" transparent opacity={0.2} side={THREE.DoubleSide} />
-          </mesh>
-        )}
-
-        {planet.name === 'Neptune' && (
-          <mesh rotation={[Math.PI / 2.1, 0, 0]}>
-            <ringGeometry args={[planet.size * 1.25, planet.size * 1.45, 64]} />
-            <meshStandardMaterial color="#4b6cb7" transparent opacity={0.25} side={THREE.DoubleSide} />
-          </mesh>
-        )}
-      </mesh>
-
-      {/* Moons and their orbits */}
-      {planet.moons.map((moon, idx) => (
-        <group key={`moon-group-${idx}`}>
-          <MoonOrbitLine distance={moon.distance} color="#ffffff" opacity={0.12} />
-          <mesh name={`moon-${idx}`}>
-            <sphereGeometry args={[moon.size, 16, 16]} />
-            <meshStandardMaterial color={moon.color} roughness={0.9} />
-          </mesh>
-        </group>
-      ))}
-    </group>
-  );
-}
-
-function Scene({ onPlanetClick, selectedPlanet }) {
   return (
     <>
-      <ambientLight intensity={0.2} />
-      <Stars radius={120} depth={60} count={3500} factor={5} fade speed={1.2} />
-      <Sun />
-      
-      {/* Draw orbital paths and planets */}
-      {planetDataWithMoons.map((planet) => (
-        <group key={planet.name}>
-          <OrbitLine distance={planet.distance} color="#4b5563" opacity={0.35} />
-          <Planet
-            planet={planet}
-            onClick={onPlanetClick}
-            isSelected={selectedPlanet?.name === planet.name}
-          />
-        </group>
+      <SimulationClock simRef={simRef} />
+      <SpaceBackground />
+      <SunSystem
+        simRef={simRef}
+        selectedId={selectedId}
+        showLabels={layers.labels}
+        onSelect={onSelect}
+        objectMapRef={objectMapRef}
+      />
+
+      {PLANETS.map((planet) => (
+        <PlanetSystem
+          key={planet.id}
+          body={planet}
+          simRef={simRef}
+          selectedId={selectedId}
+          showOrbits={layers.orbits}
+          showLabels={layers.labels}
+          showMoons={layers.moons}
+          onSelect={onSelect}
+          objectMapRef={objectMapRef}
+          sharedPlanetGeo={sharedPlanetGeo}
+          sharedMoonGeo={sharedMoonGeo}
+        />
       ))}
 
-      <OrbitControls
-        enablePan={true}
-        enableZoom={true}
-        enableRotate={true}
-        minDistance={5}
-        maxDistance={70}
-        makeDefault
+      {layers.dwarfs &&
+        DWARF_PLANETS.map((dwarf) => (
+          <PlanetSystem
+            key={dwarf.id}
+            body={dwarf}
+            simRef={simRef}
+            selectedId={selectedId}
+            showOrbits={layers.orbits}
+            showLabels={layers.labels}
+            showMoons={layers.moons}
+            onSelect={onSelect}
+            objectMapRef={objectMapRef}
+            sharedPlanetGeo={sharedPlanetGeo}
+            sharedMoonGeo={sharedMoonGeo}
+            isDwarf
+          />
+        ))}
+
+      <SmallBodies
+        simRef={simRef}
+        layers={layers}
+        selectedId={selectedId}
+        onSelect={onSelect}
+        objectMapRef={objectMapRef}
+      />
+
+      {layers.probes && (
+        <DeepSpaceProbes
+          simRef={simRef}
+          selectedId={selectedId}
+          showLabels={layers.labels}
+          onSelect={onSelect}
+          objectMapRef={objectMapRef}
+        />
+      )}
+
+      <CameraRig
+        selectedId={selectedId}
+        resetToken={resetToken}
+        objectMapRef={objectMapRef}
       />
     </>
   );
 }
 
-function SolarSystem() {
-  const [selectedPlanet, setSelectedPlanet] = useState(null);
+export default function SolarSystem() {
+  const containerRef = useRef(null);
+  const simRef = useRef(createSimulationState());
+  const objectMapRef = useRef(new Map());
 
-  const handlePlanetClick = (planet) => {
-    setSelectedPlanet(planet);
-  };
+  const [playing, setPlaying] = useState(true);
+  const [speed, setSpeed] = useState(1);
+  const [layers, setLayers] = useState(DEFAULT_LAYERS);
+  const [selectedId, setSelectedId] = useState(null);
+  const [resetToken, setResetToken] = useState(0);
+  const [isFullscreen, setIsFullscreen] = useState(false);
+  const [contextLost, setContextLost] = useState(false);
+
+  const handleTogglePlay = useCallback(() => {
+    setPlaying((prev) => {
+      const next = !prev;
+      simRef.current.playing = next;
+      return next;
+    });
+  }, []);
+
+  const handleSpeedChange = useCallback((nextSpeed) => {
+    const clamped = Math.min(100, Math.max(0.1, nextSpeed));
+    simRef.current.speed = clamped;
+    setSpeed(clamped);
+  }, []);
+
+  const handleToggleLayer = useCallback((key) => {
+    setLayers((prev) => ({ ...prev, [key]: !prev[key] }));
+  }, []);
+
+  const handleResetView = useCallback(() => {
+    setSelectedId(null);
+    setResetToken((n) => n + 1);
+  }, []);
+
+  const handleToggleFullscreen = useCallback(() => {
+    const el = containerRef.current;
+    if (!el) return;
+    if (!document.fullscreenElement) {
+      el.requestFullscreen?.().catch(() => {});
+    } else {
+      document.exitFullscreen?.().catch(() => {});
+    }
+  }, []);
+
+  useEffect(() => {
+    const onFsChange = () => setIsFullscreen(Boolean(document.fullscreenElement));
+    document.addEventListener('fullscreenchange', onFsChange);
+    return () => document.removeEventListener('fullscreenchange', onFsChange);
+  }, []);
+
+  useEffect(() => {
+    const onKeyDown = (e) => {
+      if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT' || e.target.tagName === 'TEXTAREA') {
+        return;
+      }
+      if (e.code === 'Space') {
+        e.preventDefault();
+        handleTogglePlay();
+      } else if (e.code === 'Escape') {
+        setSelectedId(null);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [handleTogglePlay]);
 
   return (
-    <div className="solar-system-container">
-      <Canvas camera={{ position: [0, 22, 32], fov: 48 }}>
-        <Scene onPlanetClick={handlePlanetClick} selectedPlanet={selectedPlanet} />
-      </Canvas>
-      
-      <div className="solar-system-hint">
-        Scroll to zoom • Drag to rotate • Click planet for detailed information
-      </div>
-
-      {selectedPlanet && (
-        <div className="solar-system-modal">
-          <div className="solar-system-modal-header">
-            <h3>{selectedPlanet.name}</h3>
-            <button 
-              className="solar-system-modal-close" 
-              onClick={() => setSelectedPlanet(null)}
-              aria-label="Close details"
-            >
-              &times;
-            </button>
+    <div
+      ref={containerRef}
+      className={`ss-container ${isFullscreen ? 'ss-fullscreen' : ''}`}
+    >
+      <WebGLErrorBoundary>
+        {contextLost ? (
+          <div className="ss-webgl-fallback">
+            <div className="ss-webgl-fallback-card">
+              <h3>WebGL Context Lost</h3>
+              <p>The graphics context was interrupted. Reload to restore the 3D Solar System.</p>
+              <button
+                type="button"
+                className="btn btn-primary"
+                onClick={() => window.location.reload()}
+              >
+                Restore View
+              </button>
+            </div>
           </div>
-          
-          <div className="solar-system-modal-body">
-            <p className="solar-system-modal-description">{selectedPlanet.description}</p>
-            
-            {(() => {
-              const bodyDetails = celestialBodies.find(
-                c => c.name.toLowerCase() === selectedPlanet.name.toLowerCase()
-              );
-              if (!bodyDetails) return null;
-              return (
-                <div className="solar-system-modal-details">
-                  <div className="detail-row">
-                    <span className="detail-label">Distance from Sun</span>
-                    <span className="detail-val">{bodyDetails.distanceFromSun}</span>
-                  </div>
-                  <div className="detail-row">
-                    <span className="detail-label">Diameter</span>
-                    <span className="detail-val">{bodyDetails.diameter}</span>
-                  </div>
-                  <div className="detail-row">
-                    <span className="detail-label">Orbital Period</span>
-                    <span className="detail-val">{bodyDetails.orbitalPeriod}</span>
-                  </div>
-                  <div className="detail-row">
-                    <span className="detail-label">Moons Simulated</span>
-                    <span className="detail-val">{selectedPlanet.moons?.length || 0}</span>
-                  </div>
+        ) : (
+          <Canvas
+            dpr={[1, 2]}
+            camera={{
+              position: [DEFAULT_CAMERA_POS.x, DEFAULT_CAMERA_POS.y, DEFAULT_CAMERA_POS.z],
+              fov: 46,
+              near: 0.1,
+              far: 650,
+            }}
+            gl={{
+              antialias: true,
+              powerPreference: 'high-performance',
+              toneMapping: THREE.ACESFilmicToneMapping,
+              toneMappingExposure: 1.08,
+            }}
+            onCreated={({ gl }) => {
+              const canvas = gl.domElement;
+              const onLost = (e) => {
+                e.preventDefault();
+                setContextLost(true);
+              };
+              canvas.addEventListener('webglcontextlost', onLost, false);
+            }}
+            onPointerMissed={() => setSelectedId(null)}
+          >
+            <SolarSystemScene
+              simRef={simRef}
+              layers={layers}
+              selectedId={selectedId}
+              resetToken={resetToken}
+              onSelect={setSelectedId}
+              objectMapRef={objectMapRef}
+            />
+          </Canvas>
+        )}
+      </WebGLErrorBoundary>
 
-                  {bodyDetails.facts && bodyDetails.facts.length > 0 && (
-                    <div className="modal-facts-section">
-                      <h4>Key Facts</h4>
-                      <ul>
-                        {bodyDetails.facts.map((fact, index) => (
-                          <li key={index}>{fact}</li>
-                        ))}
-                      </ul>
-                    </div>
-                  )}
-                </div>
-              );
-            })()}
-          </div>
-        </div>
-      )}
+      <SolarSystemHUD
+        simRef={simRef}
+        playing={playing}
+        speed={speed}
+        layers={layers}
+        selectedId={selectedId}
+        isFullscreen={isFullscreen}
+        onTogglePlay={handleTogglePlay}
+        onSpeedChange={handleSpeedChange}
+        onToggleLayer={handleToggleLayer}
+        onSelect={setSelectedId}
+        onResetView={handleResetView}
+        onToggleFullscreen={handleToggleFullscreen}
+      />
     </div>
   );
 }
-
-export default SolarSystem;
