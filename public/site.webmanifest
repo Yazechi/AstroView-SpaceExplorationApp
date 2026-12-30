@@ -1,0 +1,23 @@
+{
+  "name": "SpaceView",
+  "short_name": "SpaceView",
+  "description": "Independent interactive orbital observatory powered by NASA Open APIs, NOAA SWPC, Launch Library 2, and WhereTheISS.at.",
+  "start_url": "/",
+  "display": "standalone",
+  "theme_color": "#03050a",
+  "background_color": "#03050a",
+  "icons": [
+    {
+      "src": "/planet-icon.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/planet-icon.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
