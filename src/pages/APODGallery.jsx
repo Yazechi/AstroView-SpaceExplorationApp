@@ -1,281 +1,336 @@
 import { useState, useEffect, useCallback } from 'react';
-import { getAPODByDate, getAPODRange } from '../services/nasaApi';
+import { getAPODRange } from '../services/nasaApi';
 import useSEO from '../hooks/useSEO';
 import LoadingSpinner from '../components/LoadingSpinner/LoadingSpinner';
 import ErrorMessage from '../components/ErrorMessage/ErrorMessage';
+import {
+  CameraIcon,
+  DownloadIcon,
+  MonitorIcon,
+  SmartphoneIcon,
+} from '../components/Icons/Icons';
 import '../styles/APODGallery.css';
 
-function formatDate(date) {
+function formatDateInput(date) {
   return date.toISOString().split('T')[0];
+}
+
+function wrapCanvasText(ctx, text, x, y, maxWidth, lineHeight, maxLines = 3) {
+  const words = text.split(' ');
+  let line = '';
+  let linesDrawn = 0;
+
+  for (let i = 0; i < words.length; i++) {
+    const testLine = line ? `${line} ${words[i]}` : words[i];
+    if (ctx.measureText(testLine).width > maxWidth && line) {
+      ctx.fillText(line, x, y + linesDrawn * lineHeight);
+      linesDrawn += 1;
+      line = words[i];
+      if (linesDrawn >= maxLines - 1) break;
+    } else {
+      line = testLine;
+    }
+  }
+  if (line && linesDrawn < maxLines) {
+    ctx.fillText(line, x, y + linesDrawn * lineHeight);
+  }
 }
 
 function APODGallery() {
   useSEO({
-    title: 'Astronomy Picture of the Day Gallery',
-    description: 'Browse NASA daily curated cosmic photography, view high-resolution space imagery, and export custom wallpapers with SpaceView.',
+    title: 'NASA Astronomy Picture of the Day Gallery',
+    description:
+      'Browse NASA Astronomy Picture of the Day archives with date filtering, credits, detailed explanations, and personal wallpaper export.',
     canonicalUrl: 'https://space-view-rho.vercel.app/apod-gallery',
+    jsonLd: {
+      '@context': 'https://schema.org',
+      '@type': 'BreadcrumbList',
+      itemListElement: [
+        { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://space-view-rho.vercel.app/' },
+        { '@type': 'ListItem', position: 2, name: 'APOD Gallery', item: 'https://space-view-rho.vercel.app/apod-gallery' },
+      ],
+    },
   });
 
-  const [mode, setMode] = useState('range');
-  const [singleDate, setSingleDate] = useState(() => formatDate(new Date()));
-  const [rangeStart, setRangeStart] = useState(() => {
-    const d = new Date();
-    d.setDate(d.getDate() - 6);
-    return formatDate(d);
-  });
-  const [rangeEnd, setRangeEnd] = useState(() => formatDate(new Date()));
+  const today = new Date();
+  const twelveDaysAgo = new Date();
+  twelveDaysAgo.setDate(today.getDate() - 12);
+
+  const [startDate, setStartDate] = useState(formatDateInput(twelveDaysAgo));
+  const [endDate, setEndDate] = useState(formatDateInput(today));
   const [items, setItems] = useState([]);
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [selectedItem, setSelectedItem] = useState(null);
-  const [exporting, setExporting] = useState(false);
+  const [exportStatus, setExportStatus] = useState(null);
 
-  const fetchData = useCallback(async () => {
+  const fetchRange = useCallback(async () => {
     setLoading(true);
     setError(null);
     try {
-      if (mode === 'single') {
-        const data = await getAPODByDate(singleDate);
-        setItems(data ? [data] : []);
-      } else {
-        const data = await getAPODRange(rangeStart, rangeEnd);
-        const list = Array.isArray(data) ? data : (data ? [data] : []);
-        // Always sort newest first
-        const sorted = [...list].sort((a, b) => b.date.localeCompare(a.date));
-        setItems(sorted);
-      }
+      const data = await getAPODRange(startDate, endDate);
+      const sorted = Array.isArray(data)
+        ? [...data].sort((a, b) => (b.date > a.date ? 1 : -1))
+        : [];
+      setItems(sorted);
     } catch (err) {
-      setError(err.message);
+      setError(err.message || 'Unable to load APOD gallery.');
     } finally {
       setLoading(false);
     }
-  }, [mode, singleDate, rangeStart, rangeEnd]);
+  }, [startDate, endDate]);
 
   useEffect(() => {
-    fetchData();
-  }, [fetchData]);
+    fetchRange();
+  }, [fetchRange]);
 
-  const handleExportWallpaper = (aspectRatio = 'desktop') => {
+  useEffect(() => {
     if (!selectedItem) return;
-    setExporting(true);
-    const img = new Image();
-    img.crossOrigin = 'anonymous';
-    // Use hdurl for highest wallpaper quality if available, falling back to url
-    img.src = selectedItem.hdurl || selectedItem.url;
-    
-    img.onload = () => {
-      try {
-        const canvas = document.createElement('canvas');
-        const ctx = canvas.getContext('2d');
-        
-        // Define canvas sizing based on option
-        const width = aspectRatio === 'desktop' ? 1920 : 1080;
-        const height = aspectRatio === 'desktop' ? 1080 : 1920;
-        canvas.width = width;
-        canvas.height = height;
-        
-        // Calculate crop fitting (cover sizing style)
-        const imgRatio = img.width / img.height;
-        const canvasRatio = width / height;
-        
-        let drawWidth, drawHeight, x, y;
-        if (imgRatio > canvasRatio) {
-          drawHeight = height;
-          drawWidth = height * imgRatio;
-          x = (width - drawWidth) / 2;
-          y = 0;
-        } else {
-          drawWidth = width;
-          drawHeight = width / imgRatio;
-          x = 0;
-          y = (height - drawHeight) / 2;
-        }
-        
-        // Render image onto canvas
-        ctx.drawImage(img, x, y, drawWidth, drawHeight);
-        
-        // Draw overlay shadow gradient
-        const gradient = ctx.createLinearGradient(0, height, 0, height - 340);
-        gradient.addColorStop(0, 'rgba(3, 7, 18, 0.96)');
-        gradient.addColorStop(0.4, 'rgba(3, 7, 18, 0.7)');
-        gradient.addColorStop(1, 'rgba(3, 7, 18, 0)');
-        ctx.fillStyle = gradient;
-        ctx.fillRect(0, height - 340, width, 340);
-        
-        // Configure text parameters
-        ctx.fillStyle = '#ffffff';
-        ctx.font = 'bold 12px "Plus Jakarta Sans", system-ui, sans-serif';
-        // Check browser letter-spacing support in canvas context
-        if (ctx.letterSpacing !== undefined) {
-          ctx.letterSpacing = '2px';
-        }
-        ctx.fillText('SPACEVIEW // ASTRONOMY PICTURE OF THE DAY', 60, height - 120);
-        
-        ctx.font = 'bold 32px "Plus Jakarta Sans", system-ui, sans-serif';
-        ctx.fillText(selectedItem.title, 60, height - 75);
-        
-        ctx.fillStyle = '#9ca3af';
-        ctx.font = '500 15px "Plus Jakarta Sans", system-ui, sans-serif';
-        const copyrightString = selectedItem.copyright ? ` | © ${selectedItem.copyright.replace(/\n/g, ' ').trim()}` : '';
-        ctx.fillText(`${selectedItem.date}${copyrightString}`, 60, height - 45);
-        
-        // Export file and trigger user download
-        const link = document.createElement('a');
-        link.download = `SpaceView_${selectedItem.date}_${aspectRatio}.jpg`;
-        link.href = canvas.toDataURL('image/jpeg', 0.92);
-        link.click();
-      } catch (err) {
-        console.error("Canvas export failed: ", err);
-        alert("Failed to render custom wallpaper locally due to image CORS policy. Try downloading the HD URL link directly.");
-      } finally {
-        setExporting(false);
+    const onKey = (e) => {
+      if (e.key === 'Escape') {
+        setSelectedItem(null);
+        setExportStatus(null);
       }
     };
-    
-    img.onerror = () => {
-      setExporting(false);
-      alert("Failed to fetch image data. The resource host may restrict direct cross-origin access.");
-    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [selectedItem]);
+
+  const exportWallpaper = async (width, height, label) => {
+    if (!selectedItem || selectedItem.media_type !== 'image') return;
+    setExportStatus({ type: 'info', text: `Preparing ${label} wallpaper...` });
+    try {
+      const img = new Image();
+      img.crossOrigin = 'anonymous';
+      await new Promise((resolve, reject) => {
+        img.onload = resolve;
+        img.onerror = () => reject(new Error('Image host blocked CORS export. Open the full image directly to save.'));
+        img.src = selectedItem.hdurl || selectedItem.url;
+      });
+
+      const canvas = document.createElement('canvas');
+      canvas.width = width;
+      canvas.height = height;
+      const ctx = canvas.getContext('2d');
+
+      // Cover crop
+      const imgRatio = img.width / img.height;
+      const targetRatio = width / height;
+      let sx = 0;
+      let sy = 0;
+      let sw = img.width;
+      let sh = img.height;
+      if (imgRatio > targetRatio) {
+        sw = img.height * targetRatio;
+        sx = (img.width - sw) / 2;
+      } else {
+        sh = img.width / targetRatio;
+        sy = (img.height - sh) / 2;
+      }
+
+      ctx.drawImage(img, sx, sy, sw, sh, 0, 0, width, height);
+
+      // Subtle bottom gradient scrim
+      const grad = ctx.createLinearGradient(0, height * 0.72, 0, height);
+      grad.addColorStop(0, 'rgba(3, 5, 10, 0)');
+      grad.addColorStop(1, 'rgba(3, 5, 10, 0.85)');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, height * 0.72, width, height * 0.28);
+
+      const pad = Math.round(width * 0.05);
+      const titleSize = width < height ? 44 : 38;
+      ctx.fillStyle = '#f3f7fc';
+      ctx.font = `700 ${titleSize}px sans-serif`;
+      wrapCanvasText(ctx, selectedItem.title, pad, height - Math.round(height * 0.14), width - pad * 2, titleSize * 1.2, 2);
+
+      const credit = selectedItem.copyright ? `Credit: ${selectedItem.copyright}` : 'Credit: NASA APOD';
+      ctx.fillStyle = '#9ec5e6';
+      ctx.font = `400 ${Math.round(titleSize * 0.5)}px sans-serif`;
+      ctx.fillText(`${selectedItem.date} · ${credit} · SpaceView`, pad, height - Math.round(height * 0.04));
+
+      const dataUrl = canvas.toDataURL('image/jpeg', 0.92);
+      const a = document.createElement('a');
+      a.href = dataUrl;
+      a.download = `spaceview-apod-${selectedItem.date}-${width}x${height}.jpg`;
+      a.click();
+      setExportStatus({ type: 'success', text: `${label} wallpaper saved.` });
+    } catch (err) {
+      setExportStatus({ type: 'error', text: err.message });
+    }
   };
 
   return (
-    <div className="apod-gallery-page">
-      <div className="apod-gallery-hero">
-        <h1>Astronomy Picture of the Day</h1>
-        <p>Browse NASA's daily curated collection of cosmic imagery</p>
-      </div>
-
-      <div className="apod-controls">
-        <div className="mode-toggle">
-          <button
-            className={mode === 'range' ? 'active' : ''}
-            onClick={() => setMode('range')}
-          >
-            Date Range
-          </button>
-          <button
-            className={mode === 'single' ? 'active' : ''}
-            onClick={() => setMode('single')}
-          >
-            Single Date
-          </button>
+    <div className="page">
+      <div className="container">
+        <div className="apod-gal-header">
+          <div>
+            <p className="hud-label">NASA SCIENCE // DAILY ARCHIVE</p>
+            <h1 className="page-title">APOD Gallery</h1>
+            <p className="page-subtitle">
+              Astronomy Picture of the Day archive with photographer attribution and personal wallpaper export.
+            </p>
+          </div>
+          <div className="apod-gal-filters">
+            <div className="apod-date-field">
+              <label htmlFor="apod-start-date">From</label>
+              <input
+                id="apod-start-date"
+                type="date"
+                value={startDate}
+                max={endDate}
+                onChange={(e) => setStartDate(e.target.value)}
+              />
+            </div>
+            <div className="apod-date-field">
+              <label htmlFor="apod-end-date">To</label>
+              <input
+                id="apod-end-date"
+                type="date"
+                value={endDate}
+                min={startDate}
+                max={formatDateInput(today)}
+                onChange={(e) => setEndDate(e.target.value)}
+              />
+            </div>
+          </div>
         </div>
 
-        {mode === 'single' ? (
-          <div className="date-inputs">
-            <label htmlFor="apod-date">Date:</label>
-            <input
-              id="apod-date"
-              type="date"
-              value={singleDate}
-              max={formatDate(new Date())}
-              onChange={(e) => setSingleDate(e.target.value)}
-            />
+        {loading && <LoadingSpinner message="Loading NASA APOD archive..." />}
+        {error && <ErrorMessage message={error} onRetry={fetchRange} />}
+
+        {!loading && !error && (
+          <div className="apod-gal-grid">
+            {items.map((item) => (
+              <article
+                key={item.date}
+                className="apod-gal-card hud-panel"
+                role="button"
+                tabIndex={0}
+                onClick={() => {
+                  setSelectedItem(item);
+                  setExportStatus(null);
+                }}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    setSelectedItem(item);
+                    setExportStatus(null);
+                  }
+                }}
+              >
+                <div className="apod-gal-thumb">
+                  {item.media_type === 'image' ? (
+                    <img src={item.url} alt={item.title} loading="lazy" />
+                  ) : (
+                    <div className="apod-video-placeholder">
+                      <CameraIcon size={28} />
+                      <span>Video Entry</span>
+                    </div>
+                  )}
+                  <span className="apod-gal-date telemetry-num">{item.date}</span>
+                </div>
+                <div className="apod-gal-body">
+                  <h3>{item.title}</h3>
+                  <p className="apod-gal-credit">
+                    {item.copyright ? `© ${item.copyright}` : 'NASA / Public Domain'}
+                  </p>
+                </div>
+              </article>
+            ))}
           </div>
-        ) : (
-          <div className="date-inputs">
-            <label htmlFor="apod-start">From:</label>
-            <input
-              id="apod-start"
-              type="date"
-              value={rangeStart}
-              max={rangeEnd}
-              onChange={(e) => setRangeStart(e.target.value)}
-            />
-            <label htmlFor="apod-end">To:</label>
-            <input
-              id="apod-end"
-              type="date"
-              value={rangeEnd}
-              max={formatDate(new Date())}
-              onChange={(e) => setRangeEnd(e.target.value)}
-            />
+        )}
+
+        {selectedItem && (
+          <div
+            className="apod-modal-backdrop"
+            role="dialog"
+            aria-modal="true"
+            aria-label={selectedItem.title}
+            onClick={() => {
+              setSelectedItem(null);
+              setExportStatus(null);
+            }}
+          >
+            <div className="apod-modal-box hud-panel" onClick={(e) => e.stopPropagation()}>
+              <div className="apod-modal-top">
+                <div>
+                  <span className="hud-label">{selectedItem.date} // NASA APOD</span>
+                  <h2>{selectedItem.title}</h2>
+                </div>
+                <button
+                  type="button"
+                  className="apod-modal-close"
+                  aria-label="Close APOD preview"
+                  onClick={() => {
+                    setSelectedItem(null);
+                    setExportStatus(null);
+                  }}
+                >
+                  &times;
+                </button>
+              </div>
+
+              <div className="apod-modal-media">
+                {selectedItem.media_type === 'image' ? (
+                  <img src={selectedItem.hdurl || selectedItem.url} alt={selectedItem.title} />
+                ) : (
+                  <iframe src={selectedItem.url} title={selectedItem.title} allowFullScreen />
+                )}
+              </div>
+
+              <div className="apod-modal-content">
+                <p className="apod-modal-credit">
+                  Image Credit:{' '}
+                  <strong>
+                    {selectedItem.copyright || 'NASA / Public Domain'}
+                  </strong>
+                </p>
+                <p className="apod-modal-explanation">{selectedItem.explanation}</p>
+
+                {selectedItem.media_type === 'image' && (
+                  <div className="apod-export-panel">
+                    <div className="apod-export-buttons">
+                      <button
+                        type="button"
+                        className="btn btn-secondary"
+                        onClick={() => exportWallpaper(1920, 1080, 'Desktop 16:9')}
+                      >
+                        <MonitorIcon size={16} />
+                        Desktop (1920&times;1080)
+                      </button>
+                      <button
+                        type="button"
+                        className="btn btn-secondary"
+                        onClick={() => exportWallpaper(1080, 1920, 'Mobile 9:16')}
+                      >
+                        <SmartphoneIcon size={16} />
+                        Mobile (1080&times;1920)
+                      </button>
+                      <a
+                        href={selectedItem.hdurl || selectedItem.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="btn btn-primary"
+                      >
+                        <DownloadIcon size={16} />
+                        Open Full Resolution
+                      </a>
+                    </div>
+                    {exportStatus && (
+                      <p className={`apod-export-status apod-status-${exportStatus.type}`}>
+                        {exportStatus.text}
+                      </p>
+                    )}
+                    <p className="apod-copyright-note">
+                      Note: Some APOD entries are copyrighted by independent astrophotographers. Exports are for personal viewing only; obtain permission from the credit holder before republishing.
+                    </p>
+                  </div>
+                )}
+              </div>
+            </div>
           </div>
         )}
       </div>
-
-      {loading && <LoadingSpinner />}
-      {error && <ErrorMessage message={error} onRetry={fetchData} />}
-
-      <div className="apod-grid">
-        {items.map((item) => (
-          <div
-            key={item.date}
-            className="apod-card"
-            onClick={() => setSelectedItem(item)}
-          >
-            {item.media_type === 'image' ? (
-              <img src={item.url} alt={item.title} loading="lazy" />
-            ) : (
-              <div className="video-thumbnail">
-                <iframe src={item.url} title={item.title} loading="lazy" />
-              </div>
-            )}
-            <div className="apod-card-info">
-              <h3>{item.title}</h3>
-              <span className="apod-date">{item.date}</span>
-            </div>
-          </div>
-        ))}
-      </div>
-
-      {selectedItem && (
-        <div className="apod-modal" onClick={() => setSelectedItem(null)}>
-          <div className="apod-modal-content" onClick={(e) => e.stopPropagation()}>
-            <button className="modal-close" onClick={() => setSelectedItem(null)} aria-label="Close modal">
-              &times;
-            </button>
-            {selectedItem.media_type === 'image' ? (
-              <img
-                src={selectedItem.hdurl || selectedItem.url}
-                alt={selectedItem.title}
-              />
-            ) : (
-              <iframe src={selectedItem.url} title={selectedItem.title} />
-            )}
-            <div className="modal-text">
-              <h2>{selectedItem.title}</h2>
-              <p className="modal-date">{selectedItem.date}</p>
-              <p className="modal-explanation">{selectedItem.explanation}</p>
-              {selectedItem.copyright && (
-                <p className="modal-copyright">Copyright: {selectedItem.copyright}</p>
-              )}
-              
-              {selectedItem.media_type === 'image' && (
-                <div className="wallpaper-export-controls">
-                  <span>Download Custom Wallpaper:</span>
-                  <div className="export-buttons">
-                    <button 
-                      onClick={() => handleExportWallpaper('desktop')} 
-                      className="btn-export"
-                      disabled={exporting}
-                    >
-                      🖥️ Desktop Poster (16:9)
-                    </button>
-                    <button 
-                      onClick={() => handleExportWallpaper('mobile')} 
-                      className="btn-export"
-                      disabled={exporting}
-                    >
-                      📱 Mobile Screen (9:16)
-                    </button>
-                  </div>
-                  {selectedItem.hdurl && (
-                    <a 
-                      href={selectedItem.hdurl} 
-                      target="_blank" 
-                      rel="noopener noreferrer" 
-                      className="btn-hd-link"
-                    >
-                      Download Original High-Res (HD) Image ↗
-                    </a>
-                  )}
-                </div>
-              )}
-            </div>
-          </div>
-        </div>
-      )}
     </div>
   );
 }

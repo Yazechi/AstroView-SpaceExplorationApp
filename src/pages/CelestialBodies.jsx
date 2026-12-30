@@ -1,88 +1,83 @@
-import { useState, useMemo } from 'react';
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { celestialBodies } from '../data/spaceData';
 import useSEO from '../hooks/useSEO';
-import SearchBar from '../components/SearchBar/SearchBar';
 import '../styles/CelestialBodies.css';
+
+const BODY_TYPES = ['All', 'Planet', 'Dwarf Planet', 'Moon'];
 
 function CelestialBodies() {
   useSEO({
-    title: 'Celestial Bodies & Planetary Guide',
-    description: 'Explore planets, moons, dwarf planets, and asteroids across our solar system with detailed facts and imagery on SpaceView.',
+    title: 'Celestial Bodies — Planets, Dwarf Planets & Moons',
+    description:
+      'Explore all 8 planets, 5 recognized dwarf planets (Ceres, Pluto, Haumea, Makemake, Eris), and Earth’s Moon with physical data, key facts, and NASA imagery.',
     canonicalUrl: 'https://space-view-rho.vercel.app/celestial-bodies',
+    jsonLd: {
+      '@context': 'https://schema.org',
+      '@type': 'BreadcrumbList',
+      itemListElement: [
+        { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://space-view-rho.vercel.app/' },
+        { '@type': 'ListItem', position: 2, name: 'Celestial Bodies', item: 'https://space-view-rho.vercel.app/celestial-bodies' },
+      ],
+    },
   });
 
-  const [searchQuery, setSearchQuery] = useState('');
   const [typeFilter, setTypeFilter] = useState('All');
 
-  const types = ['All', ...new Set(celestialBodies.map((b) => b.type))];
-
-  const filteredBodies = useMemo(() => {
-    return celestialBodies.filter((body) => {
-      const matchesSearch = body.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        body.description.toLowerCase().includes(searchQuery.toLowerCase());
-      const matchesType = typeFilter === 'All' || body.type === typeFilter;
-      return matchesSearch && matchesType;
-    });
-  }, [searchQuery, typeFilter]);
+  const filtered =
+    typeFilter === 'All'
+      ? celestialBodies
+      : celestialBodies.filter((body) => body.type === typeFilter);
 
   return (
     <div className="page">
       <div className="container">
-        <h1 className="page-title">Celestial Bodies</h1>
-        <p className="page-subtitle">
-          Explore planets, moons, and other objects in our Solar System.
-        </p>
+        <div className="cb-header">
+          <div>
+            <p className="hud-label">SOLAR SYSTEM CATALOG // PLANETARY SCIENCE</p>
+            <h1 className="page-title">Celestial Bodies</h1>
+            <p className="page-subtitle">
+              Planets, dwarf planets, and natural satellites orbiting our Sun.
+            </p>
+          </div>
+          <Link to="/solar-system" className="btn btn-primary">
+            Open 3D Solar System &rarr;
+          </Link>
+        </div>
 
-        <SearchBar
-          value={searchQuery}
-          onChange={setSearchQuery}
-          placeholder="Search celestial bodies..."
-        />
-
-        <div className="missions-filters" style={{ marginBottom: '1.5rem' }}>
-          {types.map((type) => (
+        <div className="cb-filters" role="group" aria-label="Filter celestial bodies by type">
+          {BODY_TYPES.map((t) => (
             <button
-              key={type}
-              className={`filter-btn ${typeFilter === type ? 'active' : ''}`}
-              onClick={() => setTypeFilter(type)}
+              key={t}
+              type="button"
+              className={`cb-filter-btn ${typeFilter === t ? 'active' : ''}`}
+              onClick={() => setTypeFilter(t)}
             >
-              {type}
+              {t}
             </button>
           ))}
         </div>
 
-        {filteredBodies.length === 0 ? (
-          <p style={{ textAlign: 'center', color: 'var(--color-text-secondary)', padding: '2rem' }}>
-            No celestial bodies found matching your criteria.
-          </p>
-        ) : (
-          <div className="grid">
-            {filteredBodies.map((body) => (
-              <Link
-                to={`/celestial-bodies/${body.id}`}
-                key={body.id}
-                style={{ textDecoration: 'none' }}
-              >
-                <div className="card celestial-card">
-                  <div className="card-content">
-                    <p className="celestial-type">{body.type}</p>
-                    <h3 className="card-title">{body.name}</h3>
-                    <p className="card-text">{body.description}</p>
-                    <div className="celestial-stats">
-                      <span className="celestial-stat">
-                        <strong>Diameter:</strong> {body.diameter}
-                      </span>
-                      <span className="celestial-stat">
-                        <strong>Orbit:</strong> {body.orbitalPeriod}
-                      </span>
-                    </div>
+        <div className="grid">
+          {filtered.map((body) => (
+            <Link to={`/celestial-bodies/${body.id}`} key={body.id} className="cb-card-link">
+              <article className="card cb-card hud-panel">
+                <div className="card-content">
+                  <div className="cb-card-head">
+                    <h2 className="card-title">{body.name}</h2>
+                    <span className="cb-type-pill">{body.type}</span>
+                  </div>
+                  <p className="cb-dist telemetry-num">{body.distanceFromSun}</p>
+                  <p className="card-text">{body.description}</p>
+                  <div className="cb-card-stats">
+                    <span>Diameter: {body.diameter}</span>
+                    <span>Orbit: {body.orbitalPeriod}</span>
                   </div>
                 </div>
-              </Link>
-            ))}
-          </div>
-        )}
+              </article>
+            </Link>
+          ))}
+        </div>
       </div>
     </div>
   );

@@ -1,19 +1,30 @@
-import { timelineEvents } from '../data/spaceData';
 import Timeline from '../components/Timeline/Timeline';
+import { timelineEvents } from '../data/spaceData';
 import useSEO from '../hooks/useSEO';
 
 function TimelinePage() {
   useSEO({
-    title: "Space Exploration Timeline",
-    description: "An interactive chronology of the greatest milestones and achievements in human spaceflight and cosmos exploration on SpaceView.",
-    canonicalUrl: "https://space-view-rho.vercel.app/timeline",
+    title: 'Space Exploration Timeline',
+    description:
+      'Journey through the major milestones of human and robotic space exploration, from Sputnik 1 in 1957 to the James Webb Space Telescope and Artemis I.',
+    canonicalUrl: 'https://space-view-rho.vercel.app/timeline',
+    jsonLd: {
+      '@context': 'https://schema.org',
+      '@type': 'BreadcrumbList',
+      itemListElement: [
+        { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://space-view-rho.vercel.app/' },
+        { '@type': 'ListItem', position: 2, name: 'Timeline', item: 'https://space-view-rho.vercel.app/timeline' },
+      ],
+    },
   });
+
   return (
     <div className="page">
       <div className="container">
+        <p className="hud-label">CHRONOLOGY // 1957–PRESENT</p>
         <h1 className="page-title">Space Exploration Timeline</h1>
         <p className="page-subtitle">
-          Key milestones in humanity's journey to explore the cosmos.
+          Key milestones that expanded humanity&apos;s reach from low Earth orbit to interstellar space.
         </p>
         <Timeline events={timelineEvents} />
       </div>

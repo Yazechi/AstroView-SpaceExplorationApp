@@ -1,10 +1,9 @@
 import { useState, useEffect } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { missions } from '../data/spaceData';
-import { searchNASAImages } from '../services/nasaApi';
+import { searchMissions } from '../services/nasaApi';
 import useSEO from '../hooks/useSEO';
 import LoadingSpinner from '../components/LoadingSpinner/LoadingSpinner';
-import ErrorMessage from '../components/ErrorMessage/ErrorMessage';
 import '../styles/Missions.css';
 
 function MissionDetail() {
@@ -12,40 +11,54 @@ function MissionDetail() {
   const mission = missions.find((m) => m.id === id);
 
   useSEO({
-    title: mission ? `${mission.name} Mission` : 'Mission Details',
-    description: mission ? mission.description : 'Space mission details, facts, and archival NASA images.',
-    canonicalUrl: mission ? `https://space-view-rho.vercel.app/missions/${mission.id}` : undefined,
+    title: mission ? mission.name : 'Mission Not Found',
+    description: mission ? mission.description : 'Requested space mission was not found.',
+    canonicalUrl: `https://space-view-rho.vercel.app/missions/${id}`,
+    robots: mission ? 'index,follow' : 'noindex,follow',
+    jsonLd: mission
+      ? {
+          '@context': 'https://schema.org',
+          '@type': 'BreadcrumbList',
+          itemListElement: [
+            { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://space-view-rho.vercel.app/' },
+            { '@type': 'ListItem', position: 2, name: 'Missions', item: 'https://space-view-rho.vercel.app/missions' },
+            { '@type': 'ListItem', position: 3, name: mission.name, item: `https://space-view-rho.vercel.app/missions/${mission.id}` },
+          ],
+        }
+      : undefined,
   });
 
   const [images, setImages] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(null);
-
-  const fetchImages = async () => {
-    if (!mission) return;
-    setLoading(true);
-    setError(null);
-    try {
-      const data = await searchNASAImages(mission.image);
-      const items = data.collection?.items?.slice(0, 6) || [];
-      setImages(items);
-    } catch (err) {
-      setError(err.message);
-    } finally {
-      setLoading(false);
-    }
-  };
 
   useEffect(() => {
-    fetchImages();
-  }, [id]);
+    if (!mission) return;
+    let cancelled = false;
+    searchMissions(mission.image)
+      .then((data) => {
+        if (cancelled) return;
+        const items = data.collection?.items?.slice(0, 6) || [];
+        setImages(items);
+      })
+      .catch(() => {
+        if (!cancelled) setImages([]);
+      })
+      .finally(() => {
+        if (!cancelled) setLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [mission]);
 
   if (!mission) {
     return (
       <div className="page">
         <div className="container">
-          <ErrorMessage message="Mission not found." />
-          <Link to="/missions" className="back-link">Back to Missions</Link>
+          <h1 className="page-title">Mission Not Found</h1>
+          <Link to="/missions" className="btn btn-primary">
+            &larr; Back to Missions
+          </Link>
         </div>
       </div>
     );
@@ -53,59 +66,57 @@ function MissionDetail() {
 
   return (
     <div className="page">
-      <div className="container mission-detail">
-        <Link to="/missions" className="back-link">
+      <div className="container">
+        <Link to="/missions" className="mission-back-link">
           &larr; Back to Missions
         </Link>
 
-        <div className="mission-detail-header">
-          <div style={{ display: 'flex', alignItems: 'center', gap: '1rem', flexWrap: 'wrap' }}>
+        <div className="mission-detail-header hud-panel">
+          <div className="mission-detail-title-row">
             <h1>{mission.name}</h1>
             <span className={`badge ${mission.status === 'Active' ? 'badge-active' : 'badge-completed'}`}>
               {mission.status}
             </span>
           </div>
-          <div className="mission-meta">
-            <span>
-              Launch: {new Date(mission.launchDate).toLocaleDateString('en-US', {
-                year: 'numeric', month: 'long', day: 'numeric'
-              })}
-            </span>
-          </div>
+          <p className="mission-launch-date telemetry-num">
+            Launch Date: {new Date(mission.launchDate).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })}
+          </p>
+          <p className="mission-detail-desc">{mission.description}</p>
+
+          {mission.crew && mission.crew.length > 0 && (
+            <div className="mission-crew-block">
+              <h2>Crew</h2>
+              <div className="mission-crew-tags">
+                {mission.crew.map((member) => (
+                  <span key={member} className="mission-crew-tag">{member}</span>
+                ))}
+              </div>
+            </div>
+          )}
         </div>
 
-        <p className="mission-description">{mission.description}</p>
-
-        {mission.crew.length > 0 && (
-          <div className="mission-crew">
-            <h3>Crew Members</h3>
-            <ul className="crew-list">
-              {mission.crew.map((member) => (
-                <li key={member} className="crew-member">{member}</li>
-              ))}
-            </ul>
-          </div>
-        )}
-
-        <div className="mission-images">
-          <h3>Related Images from NASA</h3>
-          {loading && <LoadingSpinner message="Loading images..." />}
-          {error && <ErrorMessage message={error} onRetry={fetchImages} />}
-          {!loading && !error && images.length > 0 && (
-            <div className="image-grid">
-              {images.map((item, idx) => {
+        <section className="mission-gallery-section">
+          <h2>NASA Mission Gallery</h2>
+          {loading ? (
+            <LoadingSpinner message="Loading mission imagery..." />
+          ) : images.length === 0 ? (
+            <p className="mission-gallery-empty">No archival images available for this mission.</p>
+          ) : (
+            <div className="mission-gallery-grid">
+              {images.map((item) => {
                 const imgUrl = item.links?.[0]?.href;
-                const title = item.data?.[0]?.title || 'NASA Image';
-                return imgUrl ? (
-                  <img key={idx} src={imgUrl} alt={title} loading="lazy" />
-                ) : null;
+                const title = item.data?.[0]?.title || mission.name;
+                if (!imgUrl) return null;
+                return (
+                  <figure key={item.data?.[0]?.nasa_id || imgUrl} className="mission-gallery-card hud-panel">
+                    <img src={imgUrl} alt={title} loading="lazy" />
+                    <figcaption>{title}</figcaption>
+                  </figure>
+                );
               })}
             </div>
           )}
-          {!loading && !error && images.length === 0 && (
-            <p style={{ color: 'var(--color-text-secondary)' }}>No images available for this mission.</p>
-          )}
-        </div>
+        </section>
       </div>
     </div>
   );

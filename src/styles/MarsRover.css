@@ -1,281 +1,294 @@
-.mars-rover-page {
-  padding: 2rem;
-  max-width: 1400px;
-  margin: 0 auto;
-}
-
-.mars-rover-hero {
-  text-align: center;
-  margin-bottom: 2rem;
-}
-
-.mars-rover-hero h1 {
-  font-size: 2.5rem;
-  background: linear-gradient(135deg, #ff6b35, #ff4444);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
-  margin-bottom: 0.5rem;
-}
-
-.mars-rover-hero p {
-  color: var(--color-text-secondary);
-  font-size: 1.1rem;
-}
-
-.mars-rover-controls {
-  background: var(--color-bg-secondary);
-  border-radius: 12px;
-  padding: 1.5rem;
-  margin-bottom: 2rem;
-  border: 1px solid var(--color-border);
-}
-
-.rover-selector {
+.mars-header {
   display: flex;
-  gap: 0.75rem;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 1rem;
   flex-wrap: wrap;
-  margin-bottom: 1rem;
+  margin-bottom: 1.5rem;
 }
 
-.rover-btn {
-  background: var(--color-bg-primary);
-  border: 1px solid var(--color-border);
-  color: var(--color-text-primary);
-  padding: 0.75rem 1.25rem;
-  border-radius: 8px;
-  cursor: pointer;
+.mars-rover-tabs {
   display: flex;
-  flex-direction: column;
+  gap: 0.65rem;
+  flex-wrap: wrap;
+  margin-bottom: 1.25rem;
+}
+
+.mars-rover-tab {
+  display: inline-flex;
   align-items: center;
-  gap: 0.25rem;
+  gap: 0.55rem;
+  background: var(--color-bg-card);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  color: var(--color-text-secondary);
+  padding: 0.6rem 1rem;
+  cursor: pointer;
   transition: all 0.2s;
 }
 
-.rover-btn:hover {
-  border-color: var(--color-accent);
+.mars-rover-tab:hover {
+  color: var(--color-text-heading);
+  border-color: rgba(148, 197, 255, 0.35);
 }
 
-.rover-btn.active {
-  border-color: var(--color-accent);
-  background: rgba(99, 102, 241, 0.15);
+.mars-rover-tab.active {
+  border-color: var(--color-solar);
+  background: rgba(245, 166, 35, 0.1);
+  color: var(--color-text-heading);
 }
 
-.rover-name {
+.mars-rover-name {
+  font-family: var(--font-display);
   font-weight: 600;
-  font-size: 0.95rem;
 }
 
-.rover-status {
-  font-size: 0.7rem;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  padding: 0.1rem 0.5rem;
-  border-radius: 10px;
+.mars-meta-strip {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1rem;
+  padding: 1rem 1.25rem;
+  margin-bottom: 1.5rem;
 }
 
-.rover-status.active {
-  background: rgba(16, 185, 129, 0.2);
-  color: #10b981;
+.mars-meta-strip p {
+  color: var(--color-text-heading);
+  font-weight: 600;
+  margin-top: 0.2rem;
 }
 
-.rover-status.complete {
-  background: rgba(156, 163, 175, 0.2);
-  color: #9ca3af;
+.mars-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(265px, 1fr));
+  gap: 1.15rem;
 }
 
-.date-picker {
+.mars-card {
+  overflow: hidden;
+  cursor: pointer;
+  transition: transform 0.2s, border-color 0.2s;
+}
+
+.mars-card:hover,
+.mars-card:focus-visible {
+  transform: translateY(-3px);
+  border-color: var(--color-solar);
+  outline: none;
+}
+
+.mars-thumb {
+  height: 190px;
+  background: #060a14;
+  overflow: hidden;
+}
+
+.mars-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.mars-card-body {
+  padding: 0.95rem 1.1rem;
+}
+
+.mars-card-body h3 {
+  font-family: var(--font-display);
+  font-size: 0.96rem;
+  margin-bottom: 0.45rem;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.mars-card-meta {
   display: flex;
-  align-items: center;
-  gap: 0.75rem;
-  margin-bottom: 1rem;
-}
-
-.date-picker label {
-  color: var(--color-text-secondary);
-  font-size: 0.9rem;
-}
-
-.date-picker input[type="date"] {
-  background: var(--color-bg-primary);
-  border: 1px solid var(--color-border);
-  color: var(--color-text-primary);
-  padding: 0.5rem 0.75rem;
-  border-radius: 6px;
-  font-size: 0.9rem;
-}
-
-.rover-info {
-  display: flex;
-  gap: 1.5rem;
-  font-size: 0.85rem;
-  color: var(--color-text-secondary);
-}
-
-.camera-tags {
-  display: flex;
+  justify-content: space-between;
   gap: 0.5rem;
+  font-size: 0.74rem;
+  color: var(--color-text-secondary);
+}
+
+.mars-pagination {
+  margin-top: 1.75rem;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 1rem;
+}
+
+.mars-page-label {
+  color: var(--color-text-secondary);
+  font-size: 0.85rem;
+}
+
+/* InSight Historical Archive */
+.insight-archive-section {
+  margin-top: 3rem;
+  padding: 1.75rem;
+}
+
+.insight-archive-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 1rem;
   flex-wrap: wrap;
   margin-bottom: 1rem;
 }
 
-.camera-tag {
-  background: rgba(99, 102, 241, 0.15);
+.insight-archive-head h2 {
+  font-family: var(--font-display);
+  font-size: 1.45rem;
+  margin: 0.25rem 0;
+}
+
+.insight-archive-sub {
+  font-size: 0.84rem;
+  color: var(--color-text-secondary);
+}
+
+.insight-archive-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.6rem;
+  background: rgba(56, 189, 248, 0.08);
+  border: 1px solid rgba(56, 189, 248, 0.22);
+  border-radius: var(--radius-sm);
+  padding: 0.85rem 1rem;
+  font-size: 0.86rem;
+  color: var(--color-text-primary);
+  margin-bottom: 1.25rem;
+}
+
+.insight-archive-note svg {
   color: var(--color-accent);
-  padding: 0.25rem 0.75rem;
-  border-radius: 20px;
-  font-size: 0.8rem;
+  flex-shrink: 0;
+  margin-top: 0.15rem;
 }
 
-.photo-count {
-  margin-bottom: 1rem;
-  color: var(--color-text-secondary);
-  font-size: 0.9rem;
-}
-
-.no-photos {
-  text-align: center;
-  padding: 3rem;
-  color: var(--color-text-secondary);
-}
-
-.rover-photo-grid {
+.insight-stats-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  grid-template-columns: repeat(3, 1fr);
   gap: 1rem;
 }
 
-.rover-photo-card {
-  position: relative;
-  border-radius: 10px;
-  overflow: hidden;
-  cursor: pointer;
-  aspect-ratio: 4 / 3;
-  background: var(--color-bg-secondary);
-}
-
-.rover-photo-card img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  transition: transform 0.3s;
-}
-
-.rover-photo-card:hover img {
-  transform: scale(1.05);
-}
-
-.photo-overlay {
-  position: absolute;
-  bottom: 0;
-  left: 0;
-  right: 0;
-  padding: 0.5rem 0.75rem;
-  background: linear-gradient(transparent, rgba(0, 0, 0, 0.8));
+.mars-stat-card {
+  background: rgba(6, 12, 24, 0.72);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  padding: 1.1rem;
   display: flex;
-  justify-content: space-between;
-  font-size: 0.8rem;
-  color: #fff;
+  flex-direction: column;
+  gap: 0.35rem;
 }
 
-.photo-modal {
+.mars-stat-label {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  color: var(--color-text-secondary);
+}
+
+.mars-stat-label svg {
+  color: var(--color-solar);
+}
+
+.mars-stat-val {
+  font-size: 1.55rem;
+  font-weight: 700;
+  color: var(--color-text-heading);
+}
+
+.mars-stat-sub {
+  font-size: 0.76rem;
+  color: var(--color-text-secondary);
+}
+
+.mars-modal-backdrop {
   position: fixed;
   inset: 0;
-  background: rgba(0, 0, 0, 0.9);
+  background: rgba(2, 4, 9, 0.86);
+  backdrop-filter: blur(8px);
+  z-index: 200;
   display: flex;
   align-items: center;
   justify-content: center;
-  z-index: 1000;
-  padding: 2rem;
+  padding: 1.25rem;
 }
 
-.photo-modal-content {
-  max-width: 900px;
+.mars-modal-box {
   width: 100%;
-  background: var(--color-bg-secondary);
-  border-radius: 12px;
-  overflow: hidden;
-  position: relative;
+  max-width: 860px;
+  max-height: 90vh;
+  overflow-y: auto;
+  background: rgba(7, 13, 24, 0.96);
 }
 
-.photo-modal-content img {
-  width: 100%;
-  max-height: 70vh;
-  object-fit: contain;
-  background: #000;
+.mars-modal-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 1rem;
+  padding: 1.1rem 1.35rem;
+  border-bottom: 1px solid var(--color-border);
 }
 
-.modal-close {
-  position: absolute;
-  top: 0.75rem;
-  right: 0.75rem;
-  background: rgba(0, 0, 0, 0.6);
-  border: none;
-  color: #fff;
-  width: 36px;
-  height: 36px;
-  border-radius: 50%;
-  cursor: pointer;
-  font-size: 1rem;
-  z-index: 10;
+.mars-modal-top h2 {
+  font-family: var(--font-display);
+  font-size: 1.2rem;
+  margin-top: 0.2rem;
 }
 
-.modal-info {
-  padding: 1.5rem;
-}
-
-.modal-info h3 {
-  margin-bottom: 0.5rem;
-  color: var(--color-text-primary);
-}
-
-.modal-info p {
+.mars-modal-close {
+  background: none;
+  border: 1px solid transparent;
+  border-radius: 6px;
   color: var(--color-text-secondary);
-  font-size: 0.9rem;
+  font-size: 1.65rem;
+  line-height: 1;
+  padding: 0.1rem 0.45rem;
+  cursor: pointer;
+}
+
+.mars-modal-close:hover {
+  color: #fff;
+  border-color: var(--color-border);
+}
+
+.mars-modal-img-wrap {
+  background: #020408;
+}
+
+.mars-modal-img-wrap img {
+  width: 100%;
+  max-height: 460px;
+  object-fit: contain;
+}
+
+.mars-modal-body {
+  padding: 1.1rem 1.35rem 1.4rem;
+}
+
+.mars-modal-date {
+  font-size: 0.78rem;
+  color: var(--color-solar);
+  margin-bottom: 0.5rem;
+}
+
+.mars-modal-desc {
+  font-size: 0.88rem;
+  line-height: 1.65;
+  color: var(--color-text-secondary);
 }
 
 @media (max-width: 768px) {
-  .mars-rover-hero h1 { font-size: 1.8rem; }
-  .rover-selector { flex-direction: column; }
-  .rover-photo-grid { grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); }
-}
-
-.pagination {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  gap: 1.5rem;
-  margin-top: 2rem;
-  padding: 1rem 0;
-}
-
-.pagination button {
-  background: var(--color-bg-secondary);
-  border: 1px solid var(--color-border);
-  color: var(--color-text-primary);
-  padding: 0.5rem 1.25rem;
-  border-radius: 8px;
-  cursor: pointer;
-  transition: border-color 0.2s;
-}
-
-.pagination button:hover:not(:disabled) {
-  border-color: var(--color-accent);
-}
-
-.pagination button:disabled {
-  opacity: 0.4;
-  cursor: not-allowed;
-}
-
-.pagination span {
-  color: var(--color-text-secondary);
-  font-size: 0.9rem;
-}
-
-.photo-description {
-  margin-top: 0.5rem;
-  color: var(--color-text-secondary);
-  font-size: 0.85rem;
-  line-height: 1.5;
+  .mars-meta-strip,
+  .insight-stats-grid {
+    grid-template-columns: 1fr;
+  }
 }
