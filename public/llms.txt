@@ -1,29 +1,29 @@
-# SpaceView
+# AstroView
 
-> Independent interactive orbital observatory and educational space exploration web app created by Kevin Kristian Pakpahan (Yazechi). SpaceView aggregates public telemetry and imagery from NASA Open APIs, NOAA SWPC, The Space Devs (Launch Library 2), and WhereTheISS.at. It is not affiliated with or endorsed by NASA.
+> Independent interactive orbital observatory and educational space exploration web app created by Kevin Kristian Pakpahan (Yazechi). AstroView aggregates public telemetry and imagery from NASA Open APIs, NOAA SWPC, The Space Devs (Launch Library 2), and WhereTheISS.at. It is not affiliated with or endorsed by NASA.
 
 - Creator: Kevin Kristian Pakpahan (Yazechi)
 - GitHub: https://github.com/Yazechi
-- Repository: https://github.com/Yazechi/SpaceView-SpaceExplorationApp
-- Production URL: https://space-view-rho.vercel.app/
+- Repository: https://github.com/Yazechi/AstroView-SpaceExplorationApp
+- Production URL: https://astroview-space.vercel.app/
 
 ## Observatory Routes
 
-- [Home](https://space-view-rho.vercel.app/): Live telemetry strip (ISS altitude/velocity, humans in space, next rocket launch, geomagnetic Kp index), NASA Astronomy Picture of the Day, and featured observatory modules.
-- [3D Solar System](https://space-view-rho.vercel.app/solar-system): Interactive Three.js solar system simulation with planets, moons, dwarf planets, and orbital paths.
-- [ISS Live Tracker](https://space-view-rho.vercel.app/iss-tracker): Real-time International Space Station ground track and telemetry map.
-- [Upcoming Launches](https://space-view-rho.vercel.app/launches): Live global orbital launch manifest powered by Launch Library 2.
-- [Earth from Space](https://space-view-rho.vercel.app/earth): Full-disk DSCOVR EPIC Earth imagery and NASA EONET natural event tracking.
-- [Asteroids Radar](https://space-view-rho.vercel.app/asteroids): Near-Earth Object (NEO) close approaches from NASA NeoWs.
-- [Space Weather](https://space-view-rho.vercel.app/space-weather): Solar flares, CMEs, geomagnetic storms, and Kp index data from NASA DONKI and NOAA SWPC.
-- [APOD Gallery](https://space-view-rho.vercel.app/apod-gallery): Browsable archive of NASA Astronomy Picture of the Day entries with copyright attribution.
-- [Mars Rover](https://space-view-rho.vercel.app/mars-rover): Surface photography from Mars rovers and archived InSight weather records.
-- [Exoplanets](https://space-view-rho.vercel.app/exoplanets): Queryable catalog of confirmed exoplanets from the NASA Exoplanet Archive.
-- [Celestial Bodies](https://space-view-rho.vercel.app/celestial-bodies): Reference profiles for planets, the Moon, and dwarf planets (Ceres, Pluto, Haumea, Makemake, Eris).
-- [Missions](https://space-view-rho.vercel.app/missions): Curated archive of historic and active spaceflight missions.
-- [Astronauts](https://space-view-rho.vercel.app/astronauts): Biographical profiles of pioneering astronauts and cosmonauts.
-- [Timeline](https://space-view-rho.vercel.app/timeline): Chronological history of human and robotic space exploration.
-- [Credits & Sources](https://space-view-rho.vercel.app/credits): Full attribution, NASA media usage notice, open-source credits, and data provider list.
+- [Home](https://astroview-space.vercel.app/): Live telemetry strip (ISS altitude/velocity, humans in space, next rocket launch, geomagnetic Kp index), NASA Astronomy Picture of the Day, and featured observatory modules.
+- [3D Solar System](https://astroview-space.vercel.app/solar-system): Interactive Three.js solar system simulation with planets, moons, dwarf planets, and orbital paths.
+- [ISS Live Tracker](https://astroview-space.vercel.app/iss-tracker): Real-time International Space Station ground track and telemetry map.
+- [Upcoming Launches](https://astroview-space.vercel.app/launches): Live global orbital launch manifest powered by Launch Library 2.
+- [Earth from Space](https://astroview-space.vercel.app/earth): Full-disk DSCOVR EPIC Earth imagery and NASA EONET natural event tracking.
+- [Asteroids Radar](https://astroview-space.vercel.app/asteroids): Near-Earth Object (NEO) close approaches from NASA NeoWs.
+- [Space Weather](https://astroview-space.vercel.app/space-weather): Solar flares, CMEs, geomagnetic storms, and Kp index data from NASA DONKI and NOAA SWPC.
+- [APOD Gallery](https://astroview-space.vercel.app/apod-gallery): Browsable archive of NASA Astronomy Picture of the Day entries with copyright attribution.
+- [Mars Rover](https://astroview-space.vercel.app/mars-rover): Surface photography from Mars rovers and archived InSight weather records.
+- [Exoplanets](https://astroview-space.vercel.app/exoplanets): Queryable catalog of confirmed exoplanets from the NASA Exoplanet Archive.
+- [Celestial Bodies](https://astroview-space.vercel.app/celestial-bodies): Reference profiles for planets, the Moon, and dwarf planets (Ceres, Pluto, Haumea, Makemake, Eris).
+- [Missions](https://astroview-space.vercel.app/missions): Curated archive of historic and active spaceflight missions.
+- [Astronauts](https://astroview-space.vercel.app/astronauts): Biographical profiles of pioneering astronauts and cosmonauts.
+- [Timeline](https://astroview-space.vercel.app/timeline): Chronological history of human and robotic space exploration.
+- [Credits & Sources](https://astroview-space.vercel.app/credits): Full attribution, NASA media usage notice, open-source credits, and data provider list.
 
 ## Data Providers
 

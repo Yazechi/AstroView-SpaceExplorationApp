@@ -3,4 +3,4 @@ Allow: /
 Disallow: /exoplanet-api/
 Disallow: /api/
 
-Sitemap: https://space-view-rho.vercel.app/sitemap.xml
+Sitemap: https://astroview-space.vercel.app/sitemap.xml

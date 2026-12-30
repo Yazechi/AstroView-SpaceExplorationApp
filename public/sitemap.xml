@@ -1,271 +1,271 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
-    <loc>https://space-view-rho.vercel.app/</loc>
+    <loc>https://astroview-space.vercel.app/</loc>
     <lastmod>2026-12-30</lastmod>
     <changefreq>daily</changefreq>
     <priority>1.0</priority>
   </url>
   <url>
-    <loc>https://space-view-rho.vercel.app/solar-system</loc>
+    <loc>https://astroview-space.vercel.app/solar-system</loc>
     <lastmod>2026-12-30</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.9</priority>
   </url>
   <url>
-    <loc>https://space-view-rho.vercel.app/launches</loc>
+    <loc>https://astroview-space.vercel.app/launches</loc>
     <lastmod>2026-12-30</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
   </url>
   <url>
-    <loc>https://space-view-rho.vercel.app/earth</loc>
+    <loc>https://astroview-space.vercel.app/earth</loc>
     <lastmod>2026-12-30</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://space-view-rho.vercel.app/iss-tracker</loc>
+    <loc>https://astroview-space.vercel.app/iss-tracker</loc>
     <lastmod>2026-12-30</lastmod>
     <changefreq>hourly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://space-view-rho.vercel.app/space-weather</loc>
+    <loc>https://astroview-space.vercel.app/space-weather</loc>
     <lastmod>2026-12-30</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://space-view-rho.vercel.app/asteroids</loc>
+    <loc>https://astroview-space.vercel.app/asteroids</loc>
     <lastmod>2026-12-30</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://space-view-rho.vercel.app/apod-gallery</loc>
+    <loc>https://astroview-space.vercel.app/apod-gallery</loc>
     <lastmod>2026-12-30</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://space-view-rho.vercel.app/mars-rover</loc>
+    <loc>https://astroview-space.vercel.app/mars-rover</loc>
     <lastmod>2026-12-30</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://space-view-rho.vercel.app/exoplanets</loc>
+    <loc>https://astroview-space.vercel.app/exoplanets</loc>
     <lastmod>2026-12-30</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://space-view-rho.vercel.app/missions</loc>
+    <loc>https://astroview-space.vercel.app/missions</loc>
     <lastmod>2026-12-30</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://space-view-rho.vercel.app/astronauts</loc>
+    <loc>https://astroview-space.vercel.app/astronauts</loc>
     <lastmod>2026-12-30</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://space-view-rho.vercel.app/celestial-bodies</loc>
+    <loc>https://astroview-space.vercel.app/celestial-bodies</loc>
     <lastmod>2026-12-30</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://space-view-rho.vercel.app/timeline</loc>
+    <loc>https://astroview-space.vercel.app/timeline</loc>
     <lastmod>2026-12-30</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://space-view-rho.vercel.app/credits</loc>
+    <loc>https://astroview-space.vercel.app/credits</loc>
     <lastmod>2026-12-30</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
-    <loc>https://space-view-rho.vercel.app/missions/apollo-11</loc>
+    <loc>https://astroview-space.vercel.app/missions/apollo-11</loc>
     <lastmod>2026-12-30</lastmod>
     <changefreq>yearly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
-    <loc>https://space-view-rho.vercel.app/missions/apollo-13</loc>
+    <loc>https://astroview-space.vercel.app/missions/apollo-13</loc>
     <lastmod>2026-12-30</lastmod>
     <changefreq>yearly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
-    <loc>https://space-view-rho.vercel.app/missions/voyager-1</loc>
+    <loc>https://astroview-space.vercel.app/missions/voyager-1</loc>
     <lastmod>2026-12-30</lastmod>
     <changefreq>yearly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
-    <loc>https://space-view-rho.vercel.app/missions/hubble</loc>
+    <loc>https://astroview-space.vercel.app/missions/hubble</loc>
     <lastmod>2026-12-30</lastmod>
     <changefreq>yearly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
-    <loc>https://space-view-rho.vercel.app/missions/iss</loc>
+    <loc>https://astroview-space.vercel.app/missions/iss</loc>
     <lastmod>2026-12-30</lastmod>
     <changefreq>yearly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
-    <loc>https://space-view-rho.vercel.app/missions/mars-curiosity</loc>
+    <loc>https://astroview-space.vercel.app/missions/mars-curiosity</loc>
     <lastmod>2026-12-30</lastmod>
     <changefreq>yearly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
-    <loc>https://space-view-rho.vercel.app/missions/jwst</loc>
+    <loc>https://astroview-space.vercel.app/missions/jwst</loc>
     <lastmod>2026-12-30</lastmod>
     <changefreq>yearly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
-    <loc>https://space-view-rho.vercel.app/missions/artemis-1</loc>
+    <loc>https://astroview-space.vercel.app/missions/artemis-1</loc>
     <lastmod>2026-12-30</lastmod>
     <changefreq>yearly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
-    <loc>https://space-view-rho.vercel.app/astronauts/neil-armstrong</loc>
+    <loc>https://astroview-space.vercel.app/astronauts/neil-armstrong</loc>
     <lastmod>2026-12-30</lastmod>
     <changefreq>yearly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
-    <loc>https://space-view-rho.vercel.app/astronauts/buzz-aldrin</loc>
+    <loc>https://astroview-space.vercel.app/astronauts/buzz-aldrin</loc>
     <lastmod>2026-12-30</lastmod>
     <changefreq>yearly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
-    <loc>https://space-view-rho.vercel.app/astronauts/yuri-gagarin</loc>
+    <loc>https://astroview-space.vercel.app/astronauts/yuri-gagarin</loc>
     <lastmod>2026-12-30</lastmod>
     <changefreq>yearly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
-    <loc>https://space-view-rho.vercel.app/astronauts/valentina-tereshkova</loc>
+    <loc>https://astroview-space.vercel.app/astronauts/valentina-tereshkova</loc>
     <lastmod>2026-12-30</lastmod>
     <changefreq>yearly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
-    <loc>https://space-view-rho.vercel.app/astronauts/john-glenn</loc>
+    <loc>https://astroview-space.vercel.app/astronauts/john-glenn</loc>
     <lastmod>2026-12-30</lastmod>
     <changefreq>yearly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
-    <loc>https://space-view-rho.vercel.app/astronauts/sally-ride</loc>
+    <loc>https://astroview-space.vercel.app/astronauts/sally-ride</loc>
     <lastmod>2026-12-30</lastmod>
     <changefreq>yearly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
-    <loc>https://space-view-rho.vercel.app/astronauts/chris-hadfield</loc>
+    <loc>https://astroview-space.vercel.app/astronauts/chris-hadfield</loc>
     <lastmod>2026-12-30</lastmod>
     <changefreq>yearly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
-    <loc>https://space-view-rho.vercel.app/astronauts/mae-jemison</loc>
+    <loc>https://astroview-space.vercel.app/astronauts/mae-jemison</loc>
     <lastmod>2026-12-30</lastmod>
     <changefreq>yearly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
-    <loc>https://space-view-rho.vercel.app/celestial-bodies/mercury</loc>
+    <loc>https://astroview-space.vercel.app/celestial-bodies/mercury</loc>
     <lastmod>2026-12-30</lastmod>
     <changefreq>yearly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://space-view-rho.vercel.app/celestial-bodies/venus</loc>
+    <loc>https://astroview-space.vercel.app/celestial-bodies/venus</loc>
     <lastmod>2026-12-30</lastmod>
     <changefreq>yearly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://space-view-rho.vercel.app/celestial-bodies/earth</loc>
+    <loc>https://astroview-space.vercel.app/celestial-bodies/earth</loc>
     <lastmod>2026-12-30</lastmod>
     <changefreq>yearly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://space-view-rho.vercel.app/celestial-bodies/mars</loc>
+    <loc>https://astroview-space.vercel.app/celestial-bodies/mars</loc>
     <lastmod>2026-12-30</lastmod>
     <changefreq>yearly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://space-view-rho.vercel.app/celestial-bodies/jupiter</loc>
+    <loc>https://astroview-space.vercel.app/celestial-bodies/jupiter</loc>
     <lastmod>2026-12-30</lastmod>
     <changefreq>yearly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://space-view-rho.vercel.app/celestial-bodies/saturn</loc>
+    <loc>https://astroview-space.vercel.app/celestial-bodies/saturn</loc>
     <lastmod>2026-12-30</lastmod>
     <changefreq>yearly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://space-view-rho.vercel.app/celestial-bodies/uranus</loc>
+    <loc>https://astroview-space.vercel.app/celestial-bodies/uranus</loc>
     <lastmod>2026-12-30</lastmod>
     <changefreq>yearly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://space-view-rho.vercel.app/celestial-bodies/neptune</loc>
+    <loc>https://astroview-space.vercel.app/celestial-bodies/neptune</loc>
     <lastmod>2026-12-30</lastmod>
     <changefreq>yearly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://space-view-rho.vercel.app/celestial-bodies/moon</loc>
+    <loc>https://astroview-space.vercel.app/celestial-bodies/moon</loc>
     <lastmod>2026-12-30</lastmod>
     <changefreq>yearly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://space-view-rho.vercel.app/celestial-bodies/ceres</loc>
+    <loc>https://astroview-space.vercel.app/celestial-bodies/ceres</loc>
     <lastmod>2026-12-30</lastmod>
     <changefreq>yearly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
-    <loc>https://space-view-rho.vercel.app/celestial-bodies/pluto</loc>
+    <loc>https://astroview-space.vercel.app/celestial-bodies/pluto</loc>
     <lastmod>2026-12-30</lastmod>
     <changefreq>yearly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
-    <loc>https://space-view-rho.vercel.app/celestial-bodies/haumea</loc>
+    <loc>https://astroview-space.vercel.app/celestial-bodies/haumea</loc>
     <lastmod>2026-12-30</lastmod>
     <changefreq>yearly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
-    <loc>https://space-view-rho.vercel.app/celestial-bodies/makemake</loc>
+    <loc>https://astroview-space.vercel.app/celestial-bodies/makemake</loc>
     <lastmod>2026-12-30</lastmod>
     <changefreq>yearly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
-    <loc>https://space-view-rho.vercel.app/celestial-bodies/eris</loc>
+    <loc>https://astroview-space.vercel.app/celestial-bodies/eris</loc>
     <lastmod>2026-12-30</lastmod>
     <changefreq>yearly</changefreq>
     <priority>0.6</priority>
